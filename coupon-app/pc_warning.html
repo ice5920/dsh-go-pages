@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>请使用手机访问</title>
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="本页仅用于提示请使用手机浏览器访问外卖优惠导航，不承载站点内容。">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0f2f5 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-main);
+        }
+
+        .container {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 60px 40px;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            max-width: 380px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        /* 装饰性背景光晕 */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 0%, rgba(52, 152, 219, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+            color: var(--accent-color);
+        }
+
+        .icon-wrapper svg {
+            width: 40px;
+            height: 40px;
+            stroke-width: 2;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 12px;
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            margin: 0 0 40px;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .qr-code {
+            width: 180px;
+            height: 180px;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .footer-tip {
+            margin-top: 24px;
+            font-size: 13px;
+            color: #95a5a6;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .footer-tip::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 4px;
+            background: #cbd5e0;
+            border-radius: 50%;
+        }
+    </style>
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "r7z0kq8tmy");
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="icon-wrapper">
+            <!-- 极简手机图标 SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+        </div>
+
+        <h1>请切换至手机访问</h1>
+        <p>本网站不支持微信扫码打开<br>请使用手机浏览器扫描下方二维码打开</p>
+
+        <div class="qr-container">
+            <!-- 使用深蓝色 (2c3e50) 替代纯黑，提升质感 -->
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQAQMAAAC6caSPAAAABlBMVEX///8sPlBOOyZzAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABWUlEQVR4nO3aMZKDMAyFYe1QbMkRcpQcjRwtR+EIKSky8Y5tRQjDzm4q5Jn/VYzNp04YjCU1WaRkSOkmY3qJXNs7BAKBxCOzrLlmolNGFnfDCIFAgpKh3uPny9DjqAoEAumC5OtnbfQXBALplIhcKpEPHhcQCORkIu18GZo2VTQQCCQm2UbJh1tqEAjkVHKYsohP9bP6n4FAICcS19Rro891bszXd/nO/e6qQCCQaMSyztsiLvKV9oFAIAGJbYaV+cU2uqem8voTCwKBBCPa6Brt/ZJbrXIXcRvdAoFAQpJtFlfl0T4O/trohkAg55CDKLbe948DCAQSkaQmiyOjjeZK7m0cAoFEI7NrezswMhjxvV85BAKJSPSzencWW6to3ltmEAikF7Lb+7afWAKBQPogc56Z6qieIREIBBKbrPG9b0SadR0CgcQj22xX7PdhsN8OgkIgkE7JD4EPSP0N0U/XAAAAAElFTkSuQmCC"
+                alt="扫码访问" class="qr-code">
+        </div>
+        <div class="footer-tip">推荐使用手机浏览器扫码</div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <title>外卖优惠导航 - 跳转提示</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, initial-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <style>
+    html,body {height: 100%;margin: 0;padding: 0;background-color: #fff;}
+    .section {margin: 0;color: #222;font-size: 12px;padding: 70px 15px 20px;text-align: center;}
+    .ui-notice {font-size: 16px;margin-bottom: 13px;font-weight: normal;color: #878B99;}
+    .url {padding: 5px 0;word-break: break-all;font-size: 14px;color: #03081A;}
+    .ui-icon {display: inline-block;width: 80px;margin: 0 auto 10px;}
+    .bottom {position: absolute;bottom: 30px;left: 0;right: 0;color: #B0B3BF;}
+    .copy-btn {display: block;width: 80%;margin: 13px auto 0;padding: 10px 0;text-align: center;background: #00CAFC;color: #fff;border-radius: 6px;outline: none;border: none;}
+    .copy-result {display: none;text-align: center;margin-top: 10px;color: #52c41a;}
+  </style>
+  <script>
+    (function () {
+      function getPrimarySiteUrl() {
+        var host = window.location.hostname;
+        var shouldFollowCurrentHost = /(^|\.)wmyh\.cc$/i.test(host) || host === 'localhost' || host === '127.0.0.1';
+        if (shouldFollowCurrentHost) {
+          return window.location.origin.replace(/\/$/, '') + '/';
+        }
+        return '';
+      }
+
+      var targetUrl = getPrimarySiteUrl();
+      window.__PRIMARY_SITE_URL__ = targetUrl;
+
+      // 微信/QQ/微博等内置浏览器留在本页引导复制，其余直接跳转
+      if (!navigator.userAgent.match(/(weibo|baiduboxapp|douban|MicroMessenger|QQ\/)/i)) {
+        window.location.href = targetUrl;
+      }
+    })();
+  </script>
+  <script type="text/javascript">
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, "clarity", "script", "r7z0kq8tmy");
+  </script>
+</head>
+
+<body>
+  <section class="section">
+    <img class="ui-icon" src="https://3gimg.qq.com/tele_safe/static/tmp/ic_alert_blue.png" alt="提示">
+    <p class="ui-notice">APP内无法正常跳转
+      <br>请复制后使用浏览器访问
+    </p>
+    <div class="url" id="url"></div>
+    <button class="copy-btn" id="copy-btn">复制链接</button>
+    <div class="copy-result" id="copy-result">复制成功</div>
+    <div class="bottom"></div>
+  </section>
+  <script>
+    (function () {
+      var url = window.__PRIMARY_SITE_URL__ || '';
+      document.getElementById('url').appendChild(document.createTextNode(url));
+
+      var button = document.getElementById('copy-btn');
+      var result = document.getElementById('copy-result');
+
+      function showResult(text) {
+        result.textContent = text;
+        result.style.display = 'block';
+        setTimeout(function () { result.style.display = 'none'; }, 1500);
+      }
+
+      function fallbackCopy() {
+        var textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showResult('复制成功');
+        } catch (e) {
+          showResult('复制失败，请长按上方链接手动复制');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      button.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            showResult('复制成功');
+          }, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

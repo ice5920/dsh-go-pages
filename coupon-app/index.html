@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html">
+    <meta http-equiv="Content-Language" content="zh-CN">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>外卖优惠导航 - 淘宝闪购饿了么京东美团外卖美食红包</title>
+    <link rel="shortcut icon"
+        href="favicon.ico">
+    <link rel="apple-touch-icon" href="img/logo_192x192.png">
+    <link rel="stylesheet" href="assets/style.css">
+    <script>
+        /* removed UA-redirect for local */
+    </script>
+    <link rel="dns-prefetch" href="//xcx.xkeji.cn">
+    <link rel="preconnect" href="https://xcx.xkeji.cn" crossorigin>
+    <script>
+        /* 美团「领急送券」
+         * 券只在“正在下雨的城市”可领，坐标写死会随雨带移动而失效（实测 20 分钟内从珠海飘到烟台）。
+         * 做法：点击时向 xcx.xkeji.cn 取当前下雨城市，**只借它的经纬度**，链接由我们自己拼，
+         *       p 参数留空 —— 对方返回的链接里那个 p 是他人的返利位，不能用。
+         * 接口超时/非 200/没有 points/解析失败 —— 一律不做任何变更，直接走原链接。
+         * 放在 <head> 而不是塞进 meituan.js（264KB）：后者要下载执行完函数才可用，
+         * 用户在落地 2 秒内点击会 ReferenceError（10-26 已踩过一次）。
+         */
+        (function () {
+            var API = 'https://xcx.xkeji.cn/api/xiayu.php';
+            var GUNDAM = 'https://market.waimai.meituan.com/gundam/Yv5bb247/index.html';
+            // 原链接：广东茂名。接口不可用时的兜底，保持线上原有行为。
+            var FALLBACK = GUNDAM + '?t=1&c=2&p=&wm_longitude=110991634&wm_latitude=22128851';
+            // 实测：暖连接 0.15~0.5s，但冷启动（DNS+TLS）约 3s，还遇到过一次卡 13s。
+            // 上限放到 10s，只作为"再也没回来"的兜底：正常情况下 fetch 一返回就立刻跳，
+            // 不会真的等满 10 秒（见 jisongJump 里的 promise 与 watchdog）。
+            var TIMEOUT_MS = 10000;
+            // 2 分钟内重复点击直接复用上次结果（这个时间尺度上雨带不会挪走）
+            var MEMO_TTL_MS = 120000;
+            var memo = { url: '', at: 0 };
+
+            // 失败原因打到 Clarity 自定义标签（面板里可按 jisong 维度筛）
+            function tag(v) {
+                try { window.__jisongLastError = v; } catch (e) { }
+                try { if (typeof window.clarity === 'function') { window.clarity('set', 'jisong', v); } } catch (e) { }
+            }
+
+            function toDeepLink(webUrl) {
+                return 'imeituan://www.meituan.com/web?url=' + encodeURIComponent(webUrl);
+            }
+
+            // 白名单重建：只透传活动需要的参数，p 固定为空（对方那个值是他人的返利位）。
+            // 2026-11-15 上游新增 wm_actual_longitude / wm_actual_latitude / ad_personalized_switch，
+            // 已加入白名单；上游以后再加参数要同步到这里，否则会被丢掉（开发时 console 会列出来）。
+            var ALLOW_KEYS = [
+                't', 'c',
+                'wm_longitude', 'wm_latitude',
+                'wm_actual_longitude', 'wm_actual_latitude',
+                'ad_personalized_switch'
+            ];
+
+            function rebuild(srcUrl) {
+                var src = new URL(srcUrl);
+                if (!src.searchParams.get('wm_longitude') || !src.searchParams.get('wm_latitude')) {
+                    return '';
+                }
+                var out = new URL(GUNDAM);
+                var dropped = [];
+                // 按上游给的顺序逐项拷贝，p 跳过（下面统一置空）
+                src.searchParams.forEach(function (value, key) {
+                    if (key === 'p') { return; }
+                    if (ALLOW_KEYS.indexOf(key) >= 0) { out.searchParams.set(key, value); }
+                    else { dropped.push(key); }
+                });
+                out.searchParams.set('p', '');
+                if (dropped.length) {
+                    try { console.warn('[jisong] 上游新增了未在白名单里的参数:', dropped.join(',')); } catch (e) { }
+                }
+                return out.toString();
+            }
+
+            // 取一次当前雨城链接，成功返回可跳转的 webUrl，失败抛错
+            function fetchRainyUrl() {
+                var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+                var timer = setTimeout(function () {
+                    if (ctrl) { try { ctrl.abort(); } catch (e) { } }
+                }, TIMEOUT_MS);
+
+                return fetch(API, {
+                    mode: 'cors',
+                    credentials: 'omit',
+                    cache: 'no-store',
+                    signal: ctrl ? ctrl.signal : undefined
+                })
+                    .then(function (r) {
+                        if (!r.ok) { throw new Error('http-' + r.status); }
+                        return r.json();
+                    })
+                    .then(function (d) {
+                        clearTimeout(timer);
+                        var p = (d && d.status === 200 && d.points && d.points[0]) || null;
+                        var url = (p && p.meituan) ? rebuild(p.meituan) : '';
+                        if (!url) { throw new Error('no-points'); }
+                        memo = { url: url, at: Date.now() };
+                        return url;
+                    })
+                    .catch(function (e) {
+                        clearTimeout(timer);
+                        throw e;
+                    });
+            }
+
+            // 页面加载完先预取一次：点击时直接用缓存，不用再等网络。
+            // 省流量模式下不预取，避免给用户多花流量。
+            window.addEventListener('load', function () {
+                var conn = navigator.connection;
+                if (conn && conn.saveData) { return; }
+                setTimeout(function () { fetchRainyUrl().catch(function () { }); }, 600);
+            });
+
+            window.jisongJump = function () {
+                var anchor = document.querySelector('a[href^="javascript:jisongJump"]');
+                var desc = anchor && anchor.querySelector('.desc');
+                var origText = desc ? desc.textContent : '';
+                if (desc) desc.textContent = '正在获取当前下雨城市…';
+
+                var settled = false;
+                // 硬兜底看门狗：不管 fetch 那边发生什么（abort 不生效、Promise 永不落地、
+                // 浏览器缺 AbortController），到点一律走原链接，保证点击后一定有动作。
+                var watchdog = setTimeout(function () { fallback('timeout'); }, TIMEOUT_MS);
+                function go(webUrl) {
+                    if (settled) { return; }
+                    settled = true;
+                    clearTimeout(watchdog);
+                    // 跳到 App 时本页并不会卸载（App 只是盖在上面），所以文案得自己还原
+                    if (desc) { desc.textContent = '正在打开美团…'; }
+                    window.location.href = toDeepLink(webUrl);
+                    setTimeout(restore, 3000);
+                }
+                function restore() {
+                    if (desc) { desc.textContent = origText; }
+                }
+                function fallback(reason) {
+                    if (settled) { return; }
+                    tag('fallback:' + reason);
+                    restore();
+                    go(FALLBACK);
+                }
+
+                // 命中 2 分钟内的缓存，直接跳
+                if (memo.url && (Date.now() - memo.at) < MEMO_TTL_MS) {
+                    tag('ok:memo');
+                    go(memo.url);
+                    return;
+                }
+
+                fetchRainyUrl()
+                    .then(function (url) {
+                        tag('ok');
+                        go(url);
+                    })
+                    .catch(function (e) {
+                        var reason = (e && e.name === 'AbortError') ? 'timeout' : ((e && e.message) || 'unknown');
+                        fallback(reason);
+                    });
+            };
+        })();
+    </script>
+    <meta name="keywords" content="外卖优惠导航,外卖红包,美团,淘宝闪购,饿了么,京东外卖,优惠合集">
+    <meta name="description" content="外卖优惠导航，每天整理淘宝闪购、美团、京东外卖的最新红包和满减活动，点开即领，手机浏览器直接用，不用逐个 App 翻找。">
+    <link rel="canonical" href="index.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="外卖优惠导航">
+    <meta property="og:title" content="外卖优惠导航 - 淘宝闪购饿了么京东美团外卖美食红包">
+    <meta property="og:description" content="每天整理淘宝闪购、美团、京东外卖的最新红包和满减活动，点开即领。">
+    <meta property="og:url" content="">
+    <meta property="og:image" content="img/logo_512x512.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="外卖优惠导航 - 淘宝闪购饿了么京东美团外卖美食红包">
+    <meta name="twitter:description" content="每天整理淘宝闪购、美团、京东外卖的最新红包和满减活动，点开即领。">
+    <meta name="twitter:image" content="img/logo_512x512.png">
+    <link rel="manifest" href="manifest.json">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "外卖优惠导航",
+            "alternateName": "wmyh 外卖红包导航",
+            "url": "",
+            "inLanguage": "zh-CN",
+            "description": "每天整理淘宝闪购、美团、京东外卖的最新红包和满减活动，点开即领。"
+        }
+    </script>
+    <style>
+        .custom-toast-container {
+            position: fixed;
+            top: 50%;
+            /* 垂直居中 */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            /* 居中并修正偏移 */
+            z-index: 1000;
+            pointer-events: none;
+            /* 允许点击穿透 */
+        }
+
+        .custom-toast {
+            background-color: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+
+        .custom-toast.show {
+            opacity: 1;
+        }
+    </style>
+    <script>
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            const toast = document.getElementById('custom-toast');
+
+            try {
+                document.execCommand('copy');
+                toast.textContent = '复制成功，发送微信好友打开！';
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000); // 1秒后自动隐藏
+            } catch (err) {
+                console.error('复制失败:', err);
+                toast.textContent = '复制失败，请手动复制。';
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 1000);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+    </script>
+	<script type="text/javascript">
+		(function(c,l,a,r,i,t,y){
+			c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+			t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+			y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+		})(window, document, "clarity", "script", "r7z0kq8tmy");
+	</script>
+<link rel="preload" as="script" href="assets/decrypt.js">
+</head>
+
+<body>
+    <h1 class="big-title" style="text-align: center;">外卖优惠导航</h1>
+
+    <!-- Hot Section -->
+    <div class="box" id="hot">
+        <h2 class="sub-category">
+            <span><i class="iconfont icon-hot"></i>快速链接</span>
+            <span style="font-size:0.9rem; font-weight:normal; color:#666;">(点击底部导航栏可快速跳转)</span>
+        </h2>
+        <div>
+            <div class="item-wrap">
+                <h2 class="small-title">
+                    淘宝闪购红包
+                    <span class="float-right blue-btn"><a href="eleme.html">更多优惠</a></span>
+                </h2>
+                <div class="desc" style="text-align:center;"></div>
+                <div class="warp-box">
+                    <div class="item-mini img-half">
+                        <a
+                            href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d2859094b1c1b08570548495b5b596b0e1216504156533208031d4e46100a121f540f5f031e1a03085d5754330004180c4c5d5b1f2d0d161a085c5a185f2f1a065e30040907100644465c5c2a5919101c525f4c5a1b0a061c08483b0a03181a1044465c5c2a5919101c525f4c5a1b331e16345e1b03120000010006360707490f0017525f4c5b69181b1b0e085d575443041b3e1a08190c4c193a111e091d0d43495b5b58691b101310565154465f0b075e0a07151223181e085e5c5d2f742a314347465157071d0e1a58183a1b161f261c5f0d071d1b4c1d070801565154472d1b1c580e404b425f4f015e38080c4e1f5a512213120f12114c5d5b1f5d030b18005c5a185f2d030243060316055d17001b0b0e010859504b410e110943020c022243090d4347465025515b5a5c185c275c45584b5d1f5e0a060a4301070a50415653415b5d4b1f5e574c442c5c5a185e5c5c5940060c0f14031344465c5d5b1f59404b425f4c5a6e495b5b59185d5015001120091507010b414e574c45584b5a085e5c5c5e1e2e47544041565346040600440a1509591918074f0d064b59185d575447565154465c5d2d0859504b425f4b1b580e3a1b096e0703081b160f44465c5d5b1f59404b425f4c5b6c495b5b59185d500b1c1d0a000419411a4c04071818431c1c085e5c5c5e1f5d475440415656304c5d5b1f5d1518100826064c010c4b59185c2615120a1b44465c5d58590d351604484b5d1e28015b4e1f5a50501415003e00041c315a0e0001525f4c5b69181b1b0e085d5754431205022b1e0a0b55340810193218185d1a0c1c4e1f5a512244434d554d475a4b1f5e574f150e260e41331a1c08085d575531160f042b1a0817554e574c455b1f075f0e000a3948090b0810271a11114c5d5b1e2f021638180d4d1f595b580a411c0139100b1013174c5d5b1e2f202a475d495f1d5b5f5f5c1f4a50534745100211070a4b1f5e563d435b4b5e14555e085a4b580152451500034d5e0c5b4f5d004e11091a0d18545e4b59185d5409471a3c50071d300d4100404b425e3d37722f25272866302b222a2c','');return false;">
+                            <img src="https://union.elemecdn.com/public/activityMaterial/20250519882e8db1fddd4387a87d355a0bc75d2c.jpg"
+                                alt="淘宝闪购红包" width="1020" height="765" loading="eager"
+                                fetchpriority="high">
+                        </a>
+                    </div>
+                    <div class="item-mini img-half">
+                        <a
+                            href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d284045010c1603081d030f06034e1f5a50205041565232360e1c441d000b280c091844084c5c5e1e2b5a5440425652434c5d5b1f5d151810085c5a185f2d1e0758080b085803110802081b0b0859504b425e384d1f595b5b596b4a50534746512746595d5f1d5b514844594f50185a5f5b4e1f5a505347351300130c1c4b1f5e574c452b1a07401c061d0e001d07020010064c131c060a484e574c45584b2e44020d0b13085d5754404025070606024b1f5e574c442914014305081e1b031b030917120c44465c5d5b1f5d06111603170d4125070804085d575440402744465c5d5b1a29404b425f4c5a1f1f1c0c38580d210e141d0d04184c5d5b1f5e574b525f4c5a185f284b59185d5754471e0a0f1d081f1e031f0416150c164648184c5c5e1f5a505450415653415e2b4b1f5e574c455b18045e0f360b135e1d014347465154472d2a3d1d5b554f45544050185e4c5c5e1f5a50500610060f114c5d5b1f5e563d4f591d0b1d59080f591d58015241435158175f5b561c525448165a4c51485a51','');return false;">
+                            <img src="https://img.alicdn.com/imgextra/i2/6000000003168/O1CN01YcaWGv1ZGzXws1V1H_!!6000000003168-2-o2oad.png"
+                                alt="淘宝闪购叠加红包" width="800" height="600">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d2869023231241e1f12','');return false;">
+                <div class="item-wrap">
+                    <h2 class="small-title" style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap;">
+                        <span>美团红包</span>
+                        <span style="font-size: 0.9rem; font-weight: normal;">👇🏻每天美团综合大额红包👇🏻</span>
+                    </h2>
+                    <div class="img-wrap">
+                        <img src="https://img.yunzhanxinxi.com/static/home/card/v1/yw_meituan2.png"
+                            alt="美团红包" width="1420" height="320">
+                    </div>
+                </div>
+            </a>
+        </div>
+        <!-- 双11 活动已结束，2026-11-13 注释；恢复时删掉本注释与下一行注释即可 -->
+        <!--
+            <div class="item-wrap">
+    				<h2 class="small-title">🧧淘宝·京东双11红包</h2>
+    				<div class="warp-box">
+    					<div class="item-mini img-half">
+    						<a href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b0a07581e0a0b4e1e2b0313011c465342080c1a44040b5c442918044442061e0e43410c070356515719060b1b410e404a33054c4d1f5a015b3e5f034755311b1715041a4a5d6c4e573f525f3f0503180b4008434a50201d5d09023223252769','');return false;">
+    							<img src="https://p0.meituan.net/csc/e51e026b1fd7b69901da442aa04d596e94898.png" alt="天猫红包" width="493" height="168">
+    						</a>
+    					</div>
+    					<div class="item-mini img-half">
+    						<a href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b3158362b195527094e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','');return false;">
+    							<img src="https://p0.meituan.net/csc/6960321361dbacb59bf87d00daee2fa396382.png" alt="京东红包" width="491" height="168">
+    						</a>
+    					</div>
+    				</div>
+    		</div>
+        -->
+    </div>
+
+    <!-- Eleme / Taobao Section -->
+    <div class="box" id="eleme">
+        <h2 class="sub-category">
+            淘宝闪购优惠
+        </h2>
+        <div class="list-container">
+            
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d2859094b1c1b08570548495b5b596b180d115041565332134a5c1859230c190418185d495b5b596b5e535645475a56515b5a5c6b0a01541a0417014c1c194b59185d2403015e160f1d06014b1f5e573f1f02140d085e5c5d2d5a073d1110161b44465c5c2a5919101c525f4c5a1b1b0c0b1372020d0210565154472d0b01404e574c455b1a004c02070b076401040950415652304c5d5b1f5e523b525f4c5a185e5b1d1e4f3c1704361b020f1a0c034b1f5e574c455f5c5a185e5c5d2a085d57544041510c1d07060f5d1b4b0d16021b0942420c1a4e1f5a505347414653415b5a59694e574c455b18045e0f360b135e1d014347465025313a5f5e1d5c514142544e5a085e5c5c5d425d0b394400173e1705044b1f5e563d28323a24642f22312269303d4347465157000f3f015e4e574c4429115d085e5c5c5d5e0c070810565154472d565a140e5d4a475b4909185c5d0f5c180d5154114b0155405b0b5a1b0a564111','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">淘宝闪购 · 外卖红包</div>
+                    <div class="desc">在淘宝APP打开，每天领红包</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d284045010c1603081d030f06034e1f5a50205041565232360e1c441d000b280c091844084c5c5e1e2b5a5440425652434c5d5b1f5d151810085c5a185f2d1e0758080b085803110802081b0b0859504b425e384d1f595b5b596b4a50534746512746595d5f1d5b514844594f50185a5f5b4e1f5a505347351300130c1c4b1f5e574c452b1a07401c061d0e001d07020010064c131c060a484e574c45584b2e44020d0b13085d5754404025070606024b1f5e574c442914014305081e1b031b030917120c44465c5d5b1f5d06111603170d4125070804085d575440402744465c5d5b1a29404b425f4c5a1f1f1c0c38580d210e141d0d04184c5d5b1f5e574b525f4c5a185f284b59185d5754471e0a0f1d081f1e031f0416150c164648184c5c5e1f5a505450415653415e2b4b1f5e574c455b18045e0f360b135e1d014347465154472d2a3d1d5b554f45544050185e4c5c5e1f5a50500610060f114c5d5b1f5e563d4f591d0b1d59080f591d58015241435158175f5b561c525448165a4c51485a51','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">淘宝闪购 · 叠加红包</div>
+                    <div class="desc">可叠加其他红包使用🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b115d781e054b586907161205004653415a2e4b1f5e573f525f4c5a6b180b400e410a4c0b10565154462f0e1e5d4e574c452b1a07430f01431b4c0807434746512711081b434e0410091803540b48021d0b19085d5754331b0c0c114c5d5b1e2d120128180a0d7200081704581b0c0150415652301d1d1b484e574c455b0d055e330f01194e0a475440402715061c0a4b1f5e574f281a01375e18081a1e5e0d03142a1b0a05100c014b1f5e563d031f0c0d085e5c5c5d5a173d081405010006360707490f0017525f4c5b69181b1b0e085d575443170a12150b030b630a135c45584a2c74293a4b59185d54150112171407360d0f5f34110b16030a184c1e0c001f085d575531071114114c5d5b1f5d06111603170d4125070804085d575531565154465c582c0859504b425f4b0b450d07000e414a505347465153515b5a5c1858245c45584b5d1f5e040705440e121650415653415b5d4b1f5e574c452e5c5a185e5c5c595e1a00251d120d0f11054a5c1859504b45484b5d1f595a2f4e1f5a505347410e081a000e1e5d451118180f1807085e5c5c5e1f5d475440415653374c5d5b1f5e574b04181b3b580e2a060a4301070a50415653415b5d4b1f5e574c442c5c5a185e5c5c5940060c0f1403134f0008000c4c044b1c03484b5d1f595b5c4e1f5a505342374653415b590b431d404b425e3d185f030d1b0859060d0850415653421a0c0b430e261613085c5a185f2d2b3f723d2b213d27303e372c213a6839404b425f4f1b4107360902494a50534637040810360a1c72180c1d120f181a725c4c5c5d4c0c160f1a1d4652300803070304151c194317095b495b5806420b170a105650251c5c4a5c1b090a16032414094a094c5d2f1d4a5050061f083e07000b4b1e2f203d0635302b4a050c2b2e6f2e31373f1a0b54064c5d2c54333426465a4f5e1c595e5e5d145b5654504155121802301a08582148405b4f59185b595852195651434745100d1f360807494e563d10041d37481e361d02490a0007072c5344465f0e084e3b17161a020d014202261e0e434a512213120f12114c5d584f083a1f1b320a1a4e495a2a0318300a13141d071415074a5c1b180a0c050e1c4d1e281a0200720b12','_blank');return false;">
+                <div class="item-wrap" data-date="2025-12-22">
+                    <div class="no-logo">淘宝闪购 · 爆红包</div>
+                    <div class="desc">每天爆涨18.8，大概率40-18.8</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d2859094b1c1b08570548495b5b596b180d11504156533208031d4e4e574c452b140749495b5b596b5d5b54104b060242500c5f485f5c49140c495e1554500f0e085d5755331b0a0511270e184f0a175c45584a2c1c495b5b591b0b0b1514110f043a08194b1f5e563d2e282a4d1f595b5818590e1613062c010006361b1c4c051609161f1c0659495b5b58691b101310565154465f091c42063a1a1f0c170648004c5c5e1e2b07070503100e011a1a011a1f000a032c5c5a185e5f1c0e4e000f0b101d07331d0e071a6e04011c525f4c5b690f010f041d300f0f141d07001a4c5d5b1f5d06113e031f07085e5c5d2f4e073d0319163c3e17011c1b4f3404151b','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">淘宝闪购 · 慢必赔</div>
+                    <div class="desc">多个整点抢外卖超时1分钟免单🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d2859094b1c1b08570548495b5b596b0e1216504156533208031d4e46100a121f540f5f031e1a03085d5754330004180c4c5d5b1f2d0d161a085c5a185f2f1903721807030d565154472d1b1c580e404b425f4f1f4809113106420b0743474650251006024b1f5e574f03000a374b031b0d0e085d575531071114114c5d5b1f5d3a0e0f320a1c4c181c1d094c1d3d0e1c1707041a4c5d5b1e2f110b02085c5a185e5f1913720103101712113e1c000b0a4805404b425e3d1c5f190c4b59185d54021c000203180c210f5b4e574c4429202d7e495b5b591b1c16070106103e16081d3159190417041d181a48021d4b59185c261207060644465c5d584418311815484b5d1e280f0f075e0a4754404155070606024b1f5e563d1a0417014c1c19401f4c0000071a565154465f0c064c050b1c1b24170e42495b5b58694a505347465423515b5a5c1859571a1f0c170648004c5c5e1f5a505450415653415a2e4b1f5e574c455f14014305081e1b085d575440415144465c5d5b1f28404b425f4c5a1f1f1c0c28450e0c08101f4653415b5a5c1f4e574c45584a29085e5c5c5e1f5d0f0f1b1a021104471b0f42090416525f4c5a185e5b4b59185d575436565154465c5d5c5e1e072a020f3a004c02070b07085d575440415144465c5d5b1e2a404b425f4c5a1f010000024c1f124801120c031506410b594e574c45584b5a085e5c5c5e1a2b475440415511150e0a31430a081c525f4c5b691f0e1713085d575443120f1217360a165e19065c45584a2c683f595e5b1a5b535e42425544465c5d585e08001712484b5d1e285d560f4b5d5b0311160104475d0e5b1d09071b445418584e555b0f5e195f545f50415653420c1b314e030b15280e160c48495b5b58690c0d0f1b2c0a021b074a5c1859530a030c0b1c7f031c1a0e79060f035041565230585858195e534f465a415a195b4c5c5e1f59111618565154472d0e5c1c5c0057455a4e5d1e58515b454f0a0c03131a1700060c0e405e1b001a1e0c153b45031e','_blank');return false;">
+                <div class="item-wrap" data-date="2025-12-05">
+                    <div class="no-logo">淘宝闪购 · 淘金币</div>
+                    <div class="desc">叠加所有优惠，抵扣0.5元起🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '030f161848024c5d2a085d244347350e4f0008000c4c044b1a18005c5a6b180b011b48014754331a0d05111141065906095c442b5c5a1b0d0a1a024201475531120f085a061f0b43450b1801484b5e40030d1b07484a51221d46465342015a3b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d28455e4b1c1b08570548495b5b596b0e0e15165e13081a1d1a0f434e574c452b09094a091a431b44011613141d4653415b2907430f00015a150a0c085e5c5c2d440106030d565154472f091c4206404b425e3d054402000f1b5d4116071a11020e515b5a5c1b080d1819031c0464020f014e1f5a512250415653415e2d4b1f5e574c455f0a1d4f3f1c0c28450e0c08101f4653415b5a5c1f4e574c45584a29085e5c5c5e1f5d0f0f1b1a021104471b0f4209041659080d4d1f595b5b591f4a505347465425515b5a5c1b0f0c0a160f150d630d1f4b59185c263f30204653415b590842190710133f1c0e44020c3a125d0a4754404027061b261a1a0859504b410b161a4e093d060e4006114347465025001b1a0b0859504b41040a3c4c0e4c5c5e1e2b040719000644465c5d585d1f361a12031c4d1f595a2a1f4c0000071a2c06152b1f0a00580e404b425f4f18592f010f05430a0e4347465025111d301e593409101603140d430b4c5c5e1f593d391c002c14002f1d01404e574c4429484d1f595b58184e0a0c0350415652300b5e574f5d554d450f1d094c580b0b591559550043115250440b0a0b145e5740','_blank');return false;">
+                <div class="item-wrap" data-date="2026-01-16">
+                    <div class="no-logo">淘宝闪购 · 爆品团</div>
+                    <div class="desc">部分商家有，免起送，免配送费</div>
+                </div>
+            </a>
+            <a target="_blank" href="https://mobile.ccb.com/e_report/outlink/index.html?link_id=c22ec99f978145c1a84d575f74c4fe3a&path=pScene&pId=YS44000008001892&pUrl=aHR0cHM6Ly9oNS5lbGUubWUvbWluaXNpdGUvP2Zyb209bW9iaWxlLmppYW5oYW5nenkmb3BlbnNpdGVfc291cmNlPWppYW5oYW5nenkmd2VsZmFyZV8zcHA9SklBTkhBTkdaWV9PUEVOUEFZ">
+                <div class="item-wrap" data-date="2026-01-20">
+                    <div class="no-logo">淘宝闪购 · 建行专享</div>
+                    <div class="desc">每天领38-15，限建行app使用</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '160110184c151a4b586c4a50205041251118081b084219081807045c5a6b1f1d0f19590e1216504025000419260a0858214b475f48581d59585b5a1b5a54544740465342190e09484e563d525f4c5a6b1c08090e5e4a505347350a0f100c174b1f5e573f1e031d0d55495b581a580a101f504027021c08010048072c1711025c5a185f2d4b59185d575137565154465c5d5c4e0304171908154d1f595b5b591f4a505347465020515b5a5c185957141e0310374c1c194b59185d575447565154465c5d2d0859504b425f4b1b580e2a060a4301070a50415653415b5d4b1f5e574c442c5c5a185e5c5c5940060c0f1403134f1505061e4c12404b425f4c5a1f495b5b59185d214347465154465b1c1b4f38101b340518064309054b59185d575447565154465c5c2f0859504b425f4b054402000f1b5d41030a1c0302185a0c1b4b1f5e574c455f5c5a185e5c592f085d575443120f1217360a165e19065c45584a2c683f595e5b1a5d545340435b44465c5d585e08001712484b5d1e285e5f5f1959515646445402465d570b1d53014c445b4d0a1f095c0c5f4b0d015e','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">支付宝 · 闪购红包</div>
+                    <div class="desc"> 在支付宝APP打开</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '160110184c151a4b586c4a50205041251118081b084219081807045c5a6b1f1d0f19590e1216504025000419260a0858214b475f48581d5d585f5b1b5854524644465342190e09484e563d07010c0f4402441e19441903121056515447284a5c1859235c45584b2e1f5c5b5f5b1d5b535541455b54425f5a4b1f5e573f070c1e0d5e495b5b596b0c0d0b051c1004591b0a0a580800541018100c48495b5b596b060c02100b4653415a291d4e0e0b1c525f4c5b695e085b534f5a035040465a04400d5c564c0f561f4e54495b4e5b0c59084e0c50','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">支付宝 · 叠加红包</div>
+                    <div class="desc">先领，再去叠加闪购红包使用</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '12011c0548495a2f4e1f29475433040603515a290f4e1f0c1619484a2c4c000040045d0a0c481b121544465f0201491e091c525e3d0018495b581b4c0c090712162d00190c4a5d6906005712011c4d1f5a1c1c07085c260e01071312515b5a5d6c4e574c452b5c5a185e2f1a09030a0e035b1e0644465c5d285a04125c45584b2e57495b5b596b1a0c0f14031344465c5d281c5a554943544e4d1f595b280a49420f0f1b1a0211044c5d5b1f2d000d5a18170142024c5c5e1f290a0918164653415a29194534121c12155c5a185f2d1a19580a475440415516110c17314004011c525f4c5b690806034e1f5a50500610060f114c5d5b1e2f514b45584f5d1855085709195b5753104a5a5215595c57490d534e46544f5b18495b5b591b00500f2a4210152b0a03050859504a3332262b61252a2534642b3d3950415507151a1b03420f005c4429484d1f5a0b0d344b033d15071046523005000d4c0709101108261f59161d315b005f4f273134312e2139262a00343a2b323c302c7233445c','_blank');return false;">
+                <div class="item-wrap" data-date="2026-07-02">
+                    <div class="no-logo">饿了么 · 外卖红包</div>
+                    <div class="desc">在淘宝闪购APP打开</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '12011c0548495a2f4e1f294754331e0a0f1d081f1e0858231b14321f04721f1b0d4e1e2b0e0916120f0d1d0f0a315a1f1f0d285d5458002d2d2939623a322f315e3c3e262c3e2769343a5445484b5e581e054b586907161205004653415a2e4b1f5e573f525f4c5a6b01470a1e4c0113135b100c0c515b5a5d6b34040b1e1b1c1a720d191e02494a50534637515146585f5e195a5648415d4f5a1e5e4c5c5e1f59120712164653415a2b1e4c0c000a525f4c5a185e2f0d04401f0d15105e1104101c0c0b000c101013085c5a185e5c5c2d440106030d565154465c5c285e08001712484b5d1f595a2a594c5a5a044012555441500a5a49585d18135e1f51145c5a0d5c4858010516414653415b5a5c1b045710285c0a1c720f05054e1f5a505346373c3e3725262d66342c3d2832','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">饿了么 · 叠加红包</div>
+                    <div class="desc">可叠加其他红包使用</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '12011c0548495a2f4e1f29475433040603515a291b5f07404a33050d1c5d1f4c5c5e1e2e475440412544465c5d2859094b1c1b08570548495b5b596b180d11504156533208031d4e4e574c452b140749495b5b596b5d5b54104b060242500c5f485f5c49140c495e1554500f0e085d5755331b0a0511270e184f0a175c45584a2c1c495b5b591b0b0b1514110f043a08194b1f5e563d2e282a4d1f595b5818590e1613062c010006361b1c4c051609161f1c0659495b5b58691b101310565154465f091c42063a1a1f0c170648004c5c5e1e2b07070503100e011a1a011a1f000a032c5c5a185e5f1c0e4e000f0b101d07331d0e071a6e04011c525f4c5b690f010f041d300f0f141d07001a4c5d5b1f5d06113e031f07085e5c5d2f4e073d0319163c3e17011c1b4f3404151b','_blank');return false;">
+                <div class="item-wrap" data-date="2026-01-29">
+                    <div class="no-logo">饿了么 · 慢必赔</div>
+                    <div class="desc">多个整点抢外卖超时1分钟免单</div>
+                </div>
+            </a>
+            <a target="_blank" href="eleme.html">
+                <div class="item-wrap">
+                    <div class="no-logo">淘宝闪购 · 更多优惠</div>
+                    <div class="desc">优惠汇总，每天更新🔥</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- JD Section -->
+    <div class="box" id="jdwaimai">
+        <h2 class="sub-category">
+            京东优惠
+        </h2>
+        <div id="custom-toast-container" class="custom-toast-container">
+            <div id="custom-toast" class="custom-toast"></div>
+        </div>
+        <div class="list-container">            
+            <a href="javascript:void(0);" onclick="showMoreModal('jdhb')">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 红包汇总</div>
+                    <div class="desc">每天领小红包，外卖可用🔥</div>
+                </div>
+            </a>
+            
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31063e006015030c4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 外卖首页</div>
+                    <div class="desc">直达外卖首页，每天惊喜红包</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31060b006002581c4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 外卖抽券</div>
+                    <div class="desc">早8-晚8，每两小时抽一次</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31064800602e1a594e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap" data-date="2026-04-04">
+                    <div class="no-logo">京东 · 整点抢券</div>
+                    <div class="desc">多个整点抢大额外卖券</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31064800605f31344e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · PLUS餐券</div>
+                    <div class="desc">每天可领餐补券和4-3叠加券🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b3106180060065b5c4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 3-2叠加券</div>
+                    <div class="desc">每天可领，首次需加群后返回领🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31593629742725374e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap" data-date="2026-09-26">
+                    <div class="no-logo">京东 · 5-4叠加券</div>
+                    <div class="desc">组团一起拿5-4专享叠加券</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31063e00602210204e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap" data-date="2026-09-01">
+                    <div class="no-logo">京东 · 4-3叠加券</div>
+                    <div class="desc">每天11点PLUS京豆兑换</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31061e00605c033f4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap" data-date="2026-06-28">
+                    <div class="no-logo">京东 · 3-2叠加券</div>
+                    <div class="desc">组团一起拿3-2专享叠加券</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31061800600b1e234e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap" data-date="2026-08-12">
+                    <div class="no-logo">京东 · 叠加券汇总</div>
+                    <div class="desc">点击查看更多叠加券，分享好友共同领</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31061e00603c3a5e4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap" data-date="2026-07-02">
+                    <div class="no-logo">京东 · 20-12/15-10</div>
+                    <div class="desc">每天可领，部分商家可用</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31061e00601a06594e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 爆品好价</div>
+                    <div class="desc">外卖爆品好价9.9元起</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31060b006026085a4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 买药补贴</div>
+                    <div class="desc">限外卖买药可用，每天可领</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Meituan Section -->
+    <div class="box" id="meituan">
+        <h2 class="sub-category">
+            美团优惠
+        </h2>
+        <div class="list-container">
+            
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d2869023231241e1f12','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 天天领红包</div>
+                    <div class="desc">每天必领，综合大额红包🔥</div>
+                </div>
+            </a>
+            <a href="javascript:showMoreModal('mtsjq');void(0);">
+                <div class="item-wrap" data-date="2026-04-08">
+                    <div class="no-logo">美团 · 叠加优惠</div>
+                    <div class="desc">部分商家有，隐藏商家券和津贴查询🔥</div>
+                </div>
+            </a>
+            <a href="javascript:jisongJump();void(0);">
+                <div class="item-wrap" data-date="2026-11-13">
+                    <div class="no-logo">美团 · 领急送券</div>
+                    <div class="desc">每天可领，抵扣加急配送费</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d071e5c5a185f284b59185d24434746512719081d05481f4b0e160414094442040b02591a03085b100c0c515b5a5c6b0c1017130c144d1f595b285f5b20101f4c290644465c5d284405011c0f43111c4000','_blank');return false;">
+                <div class="item-wrap" data-date="2026-11-21">
+                    <div class="no-logo">美团 · 外卖38-18</div>
+                    <div class="desc">每天可领一次，大额满减券🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1b030d101c1615515b290c5f04120a121f5c5b6b0507000e5f301714195650251c1d1b1e5e4e574c442c5c5a185e2f4b59185d2407111506025a040a07591e0417590e1605085e5c5c2d4c030e0902120d02114c5d5b1f2d08181e035c5a185f2f0b05591d1b434746502500000e00590204171d04171c44094c5c5d581b0f39061c1613170c4a5d695d554d465e5c5a1b191d0334400a060f001e4652301e0a0755020b261a1d5c5a1b191d03344e0e0f16141a040f515a2b015903000b525f4f1d5901360d04431b070801565025455a575d145e564c4f5e4e5f155a585b581a5d3d51504155140004301a4819085c44295c5a1b0f010f05430a0e434637160f1d06014b1f5d080d28041d4d1e2801015a1823074b2717465342041b31460e1c5c4429485e155d0a0f594b0e075e14440755455f5e0c1b0f524a460c185e4b545e5809085d5405191a000a2b0a1f1d721e1715525e3d005918191d4e1f5a512750415653324c5d5b1f2d06151e0e12464009001a1e4c014c051a1e4653415b291a0859504a31195c5a185f2d5f4e1f5a505016565154472d5d4b1f5e574f07484b5d1e283d1d5a4b5a105f0f37255811','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 津贴免单</div>
+                    <div class="desc">部分商家有，可叠加所有优惠</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d28785d514040064c12','_blank');return false;">
+                <div class="item-wrap" data-date="2026-01-02">
+                    <div class="no-logo">美团 · 消费免单</div>
+                    <div class="desc">每周外卖消费达标领免单</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d071e5c5a185f284b59185d2443474651271705060d4645081c1e190c0943420a0106085d575433074653415a291a0859504a335c5c5a185e5f0d4e1f5a512247565154465f1f4b1f5e563d422410595c5b11141c750e20','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 会员神券包</div>
+                    <div class="desc">9.9元买神券年卡</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d071e5c5a185f284b59185d24434746512719081d05481f4b0e160414094442040b02591a03085b100c0c515b5a5c6b0c014b525f4c5a6b1b044b59185d245736450c202d4c5d5b1e2d0015280f1012085e5c5d2f5a0e0b0b141a4653415b590b4134151810085c5a185f2d091e430b030b5b1f0c00100c1d4b1f5e574f1018170c4c0136070f085d5755314220571b28364b1f5e574f0308170943184c5c5e1e2b05131b17020c515b5a5c1b040b311e091c3a4801080705085d575531071114114c5d5b1f5d0c0a3a18151c4438080c4e1f5a512201011604515b5a5c1b09165c45584a2c1d5c595e4e1f5a5050122c100e011b0c0b0859504a331e1e374f2e58293b181c174347465157011d02315e04100b14085c5a185f2d585b195e514347465157011d0231400e011002005c5a185f2d190e44170b082a1e1344465c5d58581f0826140c14184c050e004e1f5a51221a070b04064c5d5b1f5d100d1a321a0743180c001f085d57553142505947505a5d1853564e40554f59185f5e5c341856504347465157011d0231590e1714525f4c5b69495b5b591b0c0a071b1d060d515b5a5d691e0b1018035c5a185e5f031f72060643474650251c065e5b610e482b13484b5d1f5a041a34460a1b4347465025455f575f4e0a571f160841091a085d5f5d1c0d540242405200155f09561a5d07','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 神券膨胀</div>
+                    <div class="desc">每天1次，购买神券包后可多次</div>
+                </div>
+            </a>
+            <a target="_blank" href="https://wxmpurl.cn/6MwpWuefzxl?cq=teamId%3D957717140887375872">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 外卖返现</div>
+                    <div class="desc">部分商家有，返现比例22.5%起</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d2859090940122a4a12','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美食 · 团购红包</div>
+                    <div class="desc">团购红包每天可领🔥</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d285c19133135594d12','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 闪购抽奖</div>
+                    <div class="desc">每天可抽，抽闪购免单+抢神券</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d071e5c5a185f284b59185d24434746512713060b1e5f02061c59001c0159190800454e000f43474651270408080b0859504b3109101e44020c400359020e434746502707010e1c4834100a121f260149495b5b58695b5b5347455a504d5f4a5c1859530a1f0c0b0d721800030e085d575531425459445c59581e58534f425c5c5a185e5f0f085906140f010a3c08104c5d5b1e2f555c45584b5e4e0408000548033d0f11565154472d1c064c19005c45584b5e5e19191e07542c0a071b1d060d3d0d4a5c1858211e020910064a1e1c050458300c03022c26','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 闪购神价</div>
+                    <div class="desc">每天低价闪购商品</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d285c06211f25093d12','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 闪购水果</div>
+                    <div class="desc">水果大额券天天领</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b0210085040250d17014a5d691c0c17133220056700333a2a1d22262f012c3c3e15191f1d450a171c285d48091e555a5e0d4b0b045411160255355c3031721f3a0e1e031d371d0e5b08594f5a5302444a5544465f1a1a40341616021f1a0d085f2d0f1b5d1c0a0707164653421c1b03720d17161a0c0918085f2d0d045d1647544306170c2b1d0a1c404e563d360c170c5f03000a294a1d0d13053052535a5a5940195b573d322a4b581f595958591c5f52564141575144595f5e1d5b5549475d4958192a5d5d5e6e5e2727404156554c2d292c6f5c5541352b3a5e1e595d28281d5b235742405458405959591f59574d455a405a1d55595f4e1f591712182c0e0410001a030858211819090b0744081e0b09085d54122a040a0f104c5c2a59341210190926584f5e0f5c09185e06574c45465342041d0072090c03525e3d0c4c030d070a431f0b0812070208515b59035f053a1c19190b11085f2d5e4645000f035041550c0607300d420615161908171c085f2d5e4645000f03504155070606024b1e2f1611161f1c','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 签到免单</div>
+                    <div class="desc">需签到14天后拼手速抢</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d28410800353f593012','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 酒店优惠</div>
+                    <div class="desc">酒店大红包天天领</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d28690c541644190d12','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 门票优惠</div>
+                    <div class="desc">景点门票度假神券补贴</div>
+                </div>
+            </a>
+            <a target="_blank" href="javascript:void(0);" onclick="_j(this, '1e001c01591908004e1e2e475433565127031e1840400e0c0d020c17464e03044b596b1807045040251406054a5d6903110d07484a29085e2f4b596b0b1213071f4d021a4c5d28673d2a3b31021e12','_blank');return false;">
+                <div class="item-wrap">
+                    <div class="no-logo">美团 · 火车机票</div>
+                    <div class="desc">最高抢88元机票券和15元火车票券</div>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <!--导航栏-->
+    <div class="nav-container">
+        <div class="nav__menu" id="nav-menu">
+            <ul class="nav__list">
+                <li class="nav__item">
+                    <a href="#eleme" class="nav__link">
+                        <i class="iconfont icon-hot"></i>
+                        <span class="nav__icon">淘宝闪购</span>
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="jd.html" class="nav__link">
+                        <i class="iconfont icon-shop"></i>
+                        <span class="nav__icon">京东</span>
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="#meituan" class="nav__link">
+                        <i class="iconfont icon-redpacket"></i>
+                        <span class="nav__icon">美团</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="overlay" style="display:none;">
+        <div class="modal" id="mtsjq" style="display:none;">
+            <div class="tabs modern-tabs">
+                <div class="tab">
+                    <i class="iconfont icon-shop"></i>
+                    <span>商家优惠</span>
+                </div>
+                <div class="tab">
+                    <i class="iconfont icon-redpacket"></i>
+                    <span>津贴查询</span>
+                </div>
+                <div class="tab">
+                    <i class="iconfont icon-star"></i>
+                    <span>收藏</span>
+                </div>
+            </div>
+            <div class="panels">
+                <!-- 商家叠加 Panel -->
+                <div class="panel">
+                    <div class="item-wrap">
+                        <div class="warp-box">
+                            <div class="item-wrap" style="border:none; box-shadow:none;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 津贴免配 Panel -->
+                <div class="panel" id="scan-panel">
+                    
+                </div>
+                <!-- 收藏 Panel -->
+                <div class="panel" id="favorites-panel">
+                    <div style="padding: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-weight: bold; font-size: 15px; color: #333;">⭐ 我的收藏</span>
+                            <button id="clearAllFavBtn" style="padding: 4px 10px; background: #ff4d4f; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">清空全部</button>
+                        </div>
+                        <input type="text" id="modalFavSearch" placeholder="搜索商家名称..." style="width: 95%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px; font-size: 13px;">
+                        <div id="modalFavResultList" style="max-height: 350px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="close-button-container">
+                    <button class="close-button">关闭</button>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="jdhb" style="display:none;">
+            <div class="tabs">
+                <div class="tab">京东红包</div>
+                <div class="tab">🔥说明🔥</div>
+            </div>
+            <div class="panels">
+                <div class="panel">
+                    <div class="item-wrap">
+                        <div class="warp-box">
+                            <div class="item-wrap" style="border:none; box-shadow:none;">
+                                <p style="margin-top: 0;"><a href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31153e257919235d4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','');return false;">1.PLUS抽红包</a></p><p style="margin-top: 0;"><a href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31154f25790e20014e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','');return false;">2.赚红包</a></p><p style="margin-top: 0;"><a href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31150b2579282d274e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','');return false;">3.抽红包</a></p><p style="margin-top: 0;"><a href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31153e2579285c1c4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a','');return false;">4.省钱卡红包</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <p>
+                    <div style="font-size:1rem;color:rgb(58, 138, 127);">京东红包领取链接汇总</br></br></div>
+                    <div style="font-size:1rem;color:rgb(58, 138, 127);">概率得红包，红包金额随机</br></br></div>
+                    <div style="font-size:1rem;color:rgb(58, 138, 127);">更多红包，请点击下方前往</br></br></div>
+                    <a href="https://qd.wmyh.cc" target="_blank" class="action-btn">
+                        签到汇总
+                    </a>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="close-button-container">
+                    <button class="close-button">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="assets/decrypt.js"></script>
+<script>
+(function(){
+    if (typeof window._j === 'function') { return; }
+    function mark(v){ try { if (typeof window.clarity === 'function') { window.clarity('set','jguard',v); } } catch(e){} }
+    mark('retry');
+    var s=document.createElement('script');
+    s.src='assets/decrypt.js'+Date.now();
+    s.onload=function(){ mark(typeof window._j==='function'?'ok':'fail'); };
+    s.onerror=function(){ mark('fail'); };
+    document.head.appendChild(s);
+})();
+</script>
+    <script src="assets/meituan.js"></script>
+    <script>
+        (function autoRefreshClient() {
+            const CHECK_INTERVAL_MS = 10 * 60 * 1000;
+            const LSTORAGE_KEY_PREFIX = 'lastModified_auto_refresh_';
+
+            const currentPagePath = location.pathname;
+            const storageKey = LSTORAGE_KEY_PREFIX + currentPagePath;
+
+            function getStoredLastModified() {
+                try {
+                    return localStorage.getItem(storageKey);
+                } catch (e) {
+                    console.warn('自动刷新: 无法读取 localStorage. 请检查浏览器设置是否允许Cookie和网站数据。', e);
+                    return null;
+                }
+            }
+
+            function setStoredLastModified(value) {
+                try {
+                    localStorage.setItem(storageKey, value);
+                } catch (e) {
+                    console.warn('自动刷新: 无法写入 localStorage. 存储空间可能已满或浏览器设置限制。', e);
+                }
+            }
+
+            // 获取服务器上文件的 Last-Modified 头部信息
+            function fetchLastModifiedFromServer(callback) {
+                const cacheBuster = '?cache_bust=' + new Date().getTime();
+                fetch(currentPagePath + cacheBuster, { method: 'HEAD', cache: 'no-store' })
+                    .then(response => {
+                        if (!response.ok) {
+                            console.warn(`自动刷新: 请求 ${currentPagePath} 的头部信息失败，状态: ${response.status}`);
+                            callback(new Error(`服务器响应状态非2xx: ${response.status}`), null);
+                            return;
+                        }
+                        const lastModifiedHeader = response.headers.get('Last-Modified');
+                        if (!lastModifiedHeader) {
+                            // console.warn(`自动刷新: 服务器未提供 ${currentPagePath} 的 Last-Modified 头部。`);
+                            // 某些服务器或配置可能不为所有资源发送此头部
+                        }
+                        callback(null, lastModifiedHeader);
+                    })
+                    .catch(error => {
+                        console.error(`自动刷新: 获取 ${currentPagePath} 的 Last-Modified 时发生网络错误:`, error);
+                        callback(error, null);
+                    });
+            }
+            function checkForPageUpdate() {
+                // 页面不可见时不发请求，避免后台标签页持续轮询
+                if (document.visibilityState !== 'visible') {
+                    setTimeout(checkForPageUpdate, CHECK_INTERVAL_MS);
+                    return;
+                }
+                fetchLastModifiedFromServer((error, serverLastModified) => {
+                    // 如果获取失败或服务器未提供 Last-Modified 头部，则 serverLastModified 可能为 null
+                    if (error || !serverLastModified) {
+                        // console.log('自动刷新: 未能获取有效的服务器 Last-Modified 时间。稍后重试。');
+                        // 即使出错或没有头部，也继续安排下一次检查
+                        setTimeout(checkForPageUpdate, CHECK_INTERVAL_MS);
+                        return;
+                    }
+
+                    const localLastModified = getStoredLastModified();
+
+                    if (localLastModified) {
+                        // 如果本地已存储上次的修改时间
+                        if (localLastModified !== serverLastModified) {
+                            console.log(`检测到网站已更新，正在重新加载...`);
+                            // 更新 localStorage 中的时间为最新的服务器时间，然后再刷新
+                            setStoredLastModified(serverLastModified);
+                            location.reload();
+                        } else {
+                            // 文件未更改
+                            // console.log(`自动刷新: 页面 ${currentPagePath} 未检测到更新。`);
+                        }
+                    } else {
+                        // 本地没有存储修改时间 (可能是首次访问，或 localStorage 被清除)
+                        // 将当前服务器的修改时间存入 localStorage 作为基准，本次不刷新
+                        // console.log(`自动刷新: 为 ${currentPagePath} 存储初始 Last-Modified 时间: ${serverLastModified}`);
+                        setStoredLastModified(serverLastModified);
+                    }
+                    setTimeout(checkForPageUpdate, CHECK_INTERVAL_MS);
+                });
+            }
+            setTimeout(checkForPageUpdate, 60000);
+        })();
+    </script>
+    <script>
+        (function() {
+            var items = document.querySelectorAll('.item-wrap[data-date]');
+            var now = new Date();
+            var limit = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+            
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var dateStr = item.getAttribute('data-date');
+                if (dateStr) {
+                    var itemDate = new Date(dateStr);
+                    if (itemDate >= limit) {
+                        item.classList.add('is-new');
+                        
+                        // Find title element: .no-logo or .small-title
+                        var titleEl = item.querySelector('.no-logo, .small-title');
+                        if (titleEl) {
+                            // Find the first text node
+                            var firstChild = titleEl.firstChild;
+                            while (firstChild && (firstChild.nodeType !== 3 || !firstChild.textContent.trim())) {
+                                firstChild = firstChild.nextSibling;
+                            }
+                            
+                            if (firstChild && firstChild.nodeType === 3) {
+                                var wrapper = document.createElement('span');
+                                wrapper.style.display = 'inline-flex';
+                                wrapper.style.alignItems = 'center';
+                                
+                                // Insert wrapper before text node
+                                titleEl.insertBefore(wrapper, firstChild);
+                                // Move text node into wrapper
+                                wrapper.appendChild(firstChild);
+                                
+                                var badge = document.createElement('span');
+                                badge.className = 'new-tag';
+                                badge.innerText = 'NEW';
+                                wrapper.appendChild(badge);
+                            }
+                        }
+                    }
+                }
+            }
+        })();
+    </script>
+    <script>
+        // 底部导航高亮：随滚动保持当前区块对应的项选中（点击时立即响应）
+        (function navHighlight() {
+            var links = Array.prototype.slice.call(document.querySelectorAll('.nav__link'));
+            if (!links.length) return;
+
+            var targets = links.map(function (link) {
+                var href = link.getAttribute('href') || '';
+                return href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null;
+            });
+
+            var current = -1;
+
+            function setActive(index) {
+                if (index === current) return;
+                current = index;
+                for (var i = 0; i < links.length; i++) {
+                    if (i === index) {
+                        links[i].classList.add('is-active');
+                    } else {
+                        links[i].classList.remove('is-active');
+                    }
+                }
+            }
+
+            function update() {
+                // 判定线取视口上方 28% 处：区块顶部越过它就算"当前区块"
+                var line = window.innerHeight * 0.28;
+                var active = 0;
+                for (var i = 0; i < targets.length; i++) {
+                    var el = targets[i];
+                    if (el && el.getBoundingClientRect().top <= line) active = i;
+                }
+                // 滚到底部时强制选中最后一项（"更多"通常不足一屏，否则永远选不中）
+                var doc = document.documentElement;
+                var fullHeight = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0);
+                if (window.pageYOffset + window.innerHeight >= fullHeight - 4) {
+                    active = links.length - 1;
+                }
+                setActive(active);
+            }
+
+            var ticking = false;
+            function requestUpdate() {
+                if (ticking) return;
+                ticking = true;
+                window.requestAnimationFrame(function () {
+                    ticking = false;
+                    update();
+                });
+            }
+
+            links.forEach(function (link, index) {
+                link.addEventListener('click', function () {
+                    // 点击立即高亮，不必等滚动或动画结束
+                    setActive(index);
+                });
+            });
+
+            window.addEventListener('scroll', requestUpdate, { passive: true });
+            window.addEventListener('resize', requestUpdate);
+            window.addEventListener('load', update);
+            update();
+        })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>问题反馈 - 外卖优惠导航</title>
+    <meta name="description" content="外卖优惠导航的问题反馈页，红包领不到、链接失效或有功能建议，都可以在这里留言，我们会尽快跟进处理。">
+    <link rel="canonical" href="feedback.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="外卖优惠导航">
+    <meta property="og:title" content="问题反馈 - 外卖优惠导航">
+    <meta property="og:description" content="红包领不到、链接失效或有功能建议，都可以在这里留言反馈。">
+    <meta property="og:url" content="feedback.html">
+    <meta property="og:image" content="img/logo_512x512.png">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="问题反馈 - 外卖优惠导航">
+    <meta name="twitter:description" content="红包领不到、链接失效或有功能建议，都可以在这里留言反馈。">
+    <meta name="twitter:image" content="img/logo_512x512.png">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="img/logo_192x192.png">
+    <link rel="stylesheet" href="assets/style.css">
+    <style>
+        .page-header {
+            padding: 20px 15px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            font-size: 0.95rem;
+            color: #1677ff;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .back-btn::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-left: 2px solid #1677ff;
+            border-bottom: 2px solid #1677ff;
+            transform: rotate(45deg);
+            margin-right: 2px;
+        }
+
+        .box {
+            background-color: #fff;
+            border-radius: 16px;
+            margin: 20px 15px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .notice-card {
+            background: #f0f7ff;
+            border: 1px solid #d6e4ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .notice-icon {
+            font-size: 1.2rem;
+            color: #1677ff;
+        }
+
+        .notice-content {
+            font-size: 0.9rem;
+            color: #333;
+            line-height: 1.5;
+        }
+
+
+
+        /* Twikoo Customization Overrides */
+        :root {
+            --twikoo-body-text-color-main: #333;
+            --twikoo-body-text-color-secondary: #666;
+        }
+
+        .tk-content span:has(.tk-ruser) {
+            display: none !important;
+        }
+
+        body {
+            background-color: #fff !important;
+        }
+
+        .box {
+            background-color: transparent;
+            box-shadow: none;
+            border: none;
+            margin: 0 auto;
+            max-width: 600px;
+            padding: 20px 15px;
+        }
+
+        /* Ensure input background persists if needed, or let it blend */
+        .tk-comment {
+            background: #fff !important;
+        }
+
+        .tk-input .el-textarea__inner {
+            background: #f9f9f9 !important;
+            border-color: #eee !important;
+            border-radius: 12px !important;
+        }
+
+        .tk-input .el-textarea__inner:focus {
+            background: #fff !important;
+            border-color: #1677ff !important;
+            box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1) !important;
+        }
+
+        .tk-submit-action-icon {
+            color: #1677ff !important;
+        }
+
+        .tk-footer {
+            display: none !important;
+        }
+
+        .el-button--primary {
+            background-color: #1677ff !important;
+            border-color: #1677ff !important;
+            border-radius: 8px !important;
+        }
+
+        .el-button--primary:hover {
+            background-color: #4096ff !important;
+            border-color: #4096ff !important;
+        }
+    </style>
+
+    <script type="text/javascript">
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "r7z0kq8tmy");
+    </script>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="index.html" class="back-btn">返回</a>
+        <h1 class="big-title" style="margin: 0; font-size: 1.2rem;">问题反馈</h1>
+    </div>
+
+    <div class="box">
+
+        <div class="notice-card">
+            <div class="notice-icon">📢</div>
+            <div class="notice-content">
+                在使用过程中遇到任何问题，或有更好的建议，欢迎在下方留言反馈。您的反馈将帮助网站做得更好！
+            </div>
+        </div>
+
+        <div id="tcomment"></div>
+    </div>
+    <script src="https://registry.npmmirror.com/twikoo/1.6.44/files/dist/twikoo.min.js"></script>
+    <script>
+        twikoo.init({
+            envId: 'https://feed.wmyh.cc/',
+            el: '#tcomment'
+        })
+    </script>
+</body>
+
+</html>
