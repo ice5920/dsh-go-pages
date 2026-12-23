@@ -15,14 +15,30 @@
             background:#ffe9e6; border-radius:6px; padding:1px 7px; margin-left:6px; vertical-align:middle;}
         .jd-hours { font-size:.8rem; color:#c9302c; font-weight:600;}
     </style>
+    <script src="assets/decrypt.js"></script>
+    <script src="assets/event.js"></script>
+    <script src="assets/imgModal.js"></script>
 </head>
 
-<body>
+<body style="padding-bottom:90px;">
     <div style="padding: 15px;">
         <a href="index.html" class="blue-btn" style="display:inline-block; font-size:.9rem; color:#1677ff;">&lt; 返回首页</a>
     </div>
 
     <h1 class="big-title" style="text-align:center; margin-top:0;">京东外卖优惠券</h1>
+    <!-- ===== 首页原有京东入口(合并) ===== -->
+    <div class="box">
+        <div class="sub-category"><div><i class="iconfont icon-hot"></i> 京东优惠入口（主页同步）</div></div>
+        <div class="list-container">
+            <a href="javascript:void(0);" onclick="_j(this, '181d1c064c1c19400149020d041c1f064447284a5c6b4e573f01040b1c580d054b586b1f0314141e1044472d4a5c185c275c45584b5a4e0d1d0b0c421d1b4347465153515b5a5d6c4e574c455f131d401c4c5c5e1f5d475440412044465c5d5c490e165c45584b5a085e5c5d2a085d5754471e4653415b5d4b1f5e573a525f4c5a1f1f061b194e0a340719060644465c5d5c0859504a36484b5d1f5e0b0f0948034f0716074653415b5d4b1f5e573a525f4c5a1f1f061b194e0a361f05164653415b5d4b1f5e5638525f4c5a1f0e080c0e414a505347414653415b2c4b1f5e574b021f154d1f595b5c4e1f5a51275041565346011b1a5d18404b425e384d1f595b284e1f5a5020005d09055a0a00030859504b31063e006015030c4e1f5a505450415653374c5d5b1f59282604020c1a4e092f1c04404a505347414653415a2e4b1f5e574b1f58181d59034c5c5e1f5d475440412044465c5d5c401803260314090d085e5c5c59085d575534565154465b0e1b5904404b425f4b4d1f595e2a')">
+                <div class="item-wrap">
+                    <div class="no-logo">京东 · 红包汇总</div>
+                    <div class="desc">每天领小红包，外卖可用🔥</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
     <p class="jd-tip" style="text-align:center;">👇 点开即领，可叠加使用；整点抢券记得卡点。以下按类别整理 👇</p>
 
     <!-- 1. 整点叠加券 -->
@@ -159,6 +175,33 @@
     </div>
 
     <p class="jd-tip" style="text-align:center; margin-top:6px;">券的可用性与面额以京东实际页面为准，活动会随时变化。</p>
+
+
+    <!--底部导航(京东页版: 淘宝/美团跳回主页锚点, 京东本页高亮)-->
+    <div class="nav-container">
+        <div class="nav__menu" id="nav-menu">
+            <ul class="nav__list">
+                <li class="nav__item">
+                    <a href="index.html#eleme" class="nav__link">
+                        <i class="iconfont icon-hot"></i>
+                        <span class="nav__icon">淘宝闪购</span>
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="jd.html" class="nav__link is-active">
+                        <i class="iconfont icon-shop"></i>
+                        <span class="nav__icon">京东</span>
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="index.html#meituan" class="nav__link">
+                        <i class="iconfont icon-redpacket"></i>
+                        <span class="nav__icon">美团</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
 
 </body>
 
