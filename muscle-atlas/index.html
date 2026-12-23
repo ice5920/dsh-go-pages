@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肌骨图谱 · 全身肌肉骨骼与训练动作库</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172231;--muted:#6b7a8f;--line:#dfe7f1;--blue:#1d5cc4;--blue2:#eaf1fc;--red:#d34239;--orange:#e08a1f;--gray:#6c7d90}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 14px 60px}
+header.hero{padding:30px 0 20px;background:linear-gradient(130deg,#102b63,#1c59bd 60%,#3a7ae4);color:#fff}
+.hero h1{font-size:30px;margin:0 0 6px;letter-spacing:.5px}.hero p{margin:0;opacity:.92;max-width:820px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:#ffffff22;border:1px solid #fff5;border-radius:20px;padding:4px 12px;font-size:12.5px}
+.tabs{position:sticky;top:0;z-index:20;background:#fffffff2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow:auto;padding:8px 10px}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;color:#506275;cursor:pointer;white-space:nowrap;font-weight:600}
+.tab.on{background:var(--blue);color:#fff}
+section.view{display:none}section.view.on{display:block}
+h2.sect{margin:24px 0 4px;font-size:22px;color:#14386f}.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input.search{flex:1;min-width:260px;padding:10px 12px;border:1px solid #cfdae8;border-radius:10px;background:#fff;font-size:15px}
+select{padding:9px 10px;border:1px solid #cfdae8;border-radius:10px;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{border:1px solid #cfd9e7;background:#fff;color:#41526a;padding:4px 10px;border-radius:999px;cursor:pointer;font-size:12.5px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.count{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s}
+.mcard:hover{box-shadow:0 4px 18px #1d5cc420;transform:translateY(-1px)}
+.mcard h3{margin:0;font-size:17px}.mcard .en{font-size:12px;color:var(--muted);margin-left:6px;font-weight:400}
+.region{float:right;background:var(--blue2);color:#2553a0;border-radius:6px;padding:1px 7px;font-size:11.5px;margin-left:6px}
+.line{font-size:13px;margin:4px 0}.line b{color:#2c5dbf}.line .gap{color:#9aa8b8}
+.exnames{font-size:12px;color:#5a6b80;margin-top:5px}
+.tagpill{display:inline-block;background:#eef3fa;border-radius:4px;padding:0 5px;margin:1px}
+.detailtip{font-size:12.5px;color:#2f6bc6;margin-top:5px}
+.imgbox{display:flex;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}
+.imgbox figure{margin:0;flex:1;min-width:230px;text-align:center}
+.imgbox img{max-width:100%;height:190px;object-fit:contain;cursor:zoom-in}
+.imgbox figcaption{font-size:11.5px;color:#718196}
+.excard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:10px 13px;margin:0 0 10px}
+.exhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.exhead h3{font-size:17px;margin:0}
+.equip{font-size:11.5px;color:#687b91}.ang{font-size:12px;color:#7b4b00;background:#fff3d9;border-radius:6px;padding:1px 7px}
+.musline{font-size:13px;margin:4px 0}.role{font-size:11.5px;padding:1px 5px;border-radius:4px;margin-right:4px}
+.role.p{background:#fce4e2;color:#a52922}.role.s{background:#fff1d6;color:#8a5a00}.role.t{background:#ecf1f7;color:#526275}
+.mchip{border:0;background:#f0f5fd;color:#1d55a0;border-radius:5px;padding:1px 6px;margin:1px;cursor:pointer;font-size:12.5px}
+.mchip:hover{background:#d7e7ff}.cue{font-size:12px;color:#6b7d91;margin-top:4px;padding-top:4px;border-top:1px dashed #e5ebf4}
+.anglecard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.anglecard h3{margin:0 0 8px;font-size:17px}.anglecard table{width:100%;border-collapse:collapse;font-size:13px}
+.anglecard th,.anglecard td{border-bottom:1px solid #edf1f6;padding:6px 4px;text-align:left;vertical-align:top}
+.anglecard th{color:#6f8095;font-size:12px;font-weight:600}
+.bone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.bonecard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.bonecard h3{margin:0;font-size:16px}.bonecard .num{font-size:26px;font-weight:800;color:#1c5bc2}.bonecard p{font-size:12.5px;color:#607289;margin:4px 0 0}
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}.sum{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px}.sum b{font-size:24px;color:#1c5bc2;margin-right:4px}
+.overlay{position:fixed;inset:0;background:#0b1a2d99;display:none;justify-content:center;align-items:flex-start;z-index:99;padding:30px 12px;overflow:auto}
+.overlay.show{display:flex}
+.modal{max-width:760px;width:100%;background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px #0007;position:relative}
+.modal .close{position:absolute;right:10px;top:8px;font-size:24px;border:0;background:none;cursor:pointer;color:#738296}
+.modal h3{margin:0 0 2px;font-size:22px}.modal .en{color:var(--muted);font-size:13px}
+.bigimg{max-width:100%;max-height:86vh;display:block;margin:auto}.imgov .modal{max-width:1100px;text-align:center}
+.footer{color:#7d8b9d;font-size:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:600px){.hero h1{font-size:24px}.grid{grid-template-columns:1fr}.modal{padding:14px}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+<h1>💪 肌骨图谱 · 全身肌肉骨骼与训练动作库</h1>
+<p>全身肌肉起止点、功能、神经支配；训练动作的主动肌 / 协同肌 / 稳定肌；不同角度与变式的发力侧重。点开肌群卡看详情，或按部位、功能、动作筛选。</p>
+<div class="badges"><span class="badge" id="statM">86 个肌群</span><span class="badge" id="statE">102 个训练动作</span><span class="badge">206 块骨</span><span class="badge">10 组角度对照</span></div>
+</div></div>
+<nav class="tabs" id="tabs">
+<button class="tab on" data-tab="muscles">① 肌群图谱</button>
+<button class="tab" data-tab="exercises">② 训练动作</button>
+<button class="tab" data-tab="angles">③ 角度对照</button>
+<button class="tab" data-tab="bones">④ 骨骼速查</button>
+</nav>
+<main class="wrap">
+
+<section class="view on" id="view-muscles">
+<h2 class="sect">全身肌群图谱</h2>
+<p class="sub">86 个主要肌肉/肌群 · 起止点 · 功能 · 神经支配 · 相关动作（点卡片看完整详情）</p>
+<div class="imgbox">
+<figure><img loading="lazy" src="assets/muscles_front_back.png" alt="全身肌肉正背面总览" onclick="showImg(this.src)"><figcaption>全身肌肉正/背面总览 · 点击放大（Wikimedia Commons, Muscles front and back, CC BY-SA）</figcaption></figure>
+<figure><img loading="lazy" src="assets/muscular_system.png" alt="人体肌肉系统图" onclick="showImg(this.src)"><figcaption>人体肌肉系统 · 点击放大（Wikimedia Commons, Muscular system, CC BY-SA）</figcaption></figure>
+</div>
+<div class="controls">
+<input id="mSearch" class="search" placeholder="🔎 搜肌肉 / 英文名 / 起止点 / 功能：如 胸大肌、屈肘、肩外展…">
+<select id="mFunc"><option>全部功能</option><option>屈</option><option>伸</option><option>外展</option><option>内收</option><option>旋转</option><option>稳定</option><option>呼吸</option><option>屈髋</option><option>屈膝</option><option>伸髋</option><option>伸膝</option><option>跖屈</option><option>背屈</option></select>
+</div>
+<div class="chips" id="mGroups"></div>
+<div class="count" id="mCount"></div>
+<div class="grid" id="mGrid"></div>
+</section>
+
+<section class="view" id="view-exercises">
+<h2 class="sect">训练动作库</h2>
+<p class="sub">102 个动作 · 主动肌 / 协同肌 / 稳定肌 · 角度 / 握距 / 变式 · 训练要点</p>
+<div class="controls"><input id="eSearch" class="search" placeholder="🔎 搜动作或肌肉：卧推、深蹲、背阔肌、臀大肌…"></div>
+<div class="chips" id="eCats"></div>
+<div class="count" id="eCount"></div>
+<div id="eGrid"></div>
+</section>
+
+<section class="view" id="view-angles">
+<h2 class="sect">不同角度 · 不同动作的发力侧重</h2>
+<p class="sub">角度改变力线，主动肌也会换人。看这张表就知道为什么上斜卧推练上胸、为什么坐姿提踵练比目鱼肌。</p>
+<div id="angleBox"></div>
+</section>
+
+<section class="view" id="view-bones">
+<h2 class="sect">骨骼速查 · 206 块</h2>
+<p class="sub">中轴骨 80 = 颅骨22 + 听小骨6 + 舌骨1 + 脊柱26 + 胸廓25；附肢骨 126 = 上肢带骨4 + 自由上肢骨60 + 下肢带骨2 + 自由下肢骨60。</p>
+<div class="summary"><div class="sum"><b>206</b>块骨</div><div class="sum"><b>80</b>中轴骨</div><div class="sum"><b>126</b>附肢骨</div><div class="sum"><b>86</b>肌肉库</div></div>
+<div class="bone-grid" id="boneGrid"></div>
+<h3 style="margin-top:18px">常见骨性标志（体表定位）</h3><p class="sub" id="landmarkP"></p>
+</section>
+
+<div class="footer">肌骨图谱 v1.0 · 2026-12-23 · 数据为学习/健身参考，不构成医疗诊断。解剖总览图来源：Wikimedia Commons（CC BY-SA）。</div>
+</main>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<div class="overlay imgov" id="imgov" onclick="if(event.target===this)closeImg()"><div class="modal"><button class="close" onclick="closeImg()">×</button><img class="bigimg" id="bigimg" alt="解剖图"></div></div>
+<script src="data.js"></script>
+<script>
+const D=window.MUSCLE_DATA, M=D.muscles, EX=D.exercises;
+const byId={}; M.forEach(m=>byId[m.id]=m);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const state={mq:'',mg:'全部',mf:'全部功能',eq:'',ec:'全部'};
+function mchip(id,cls=''){return `<button class="mchip ${cls}" onclick="event.stopPropagation();openMuscle('${id}')">${esc(byId[id]?byId[id].name:id)}</button>`}
+function exFor(id){return EX.filter(e=>e.primary.includes(id)||e.secondary.includes(id)||e.stabilizers.includes(id)).sort((a,b)=>{let f=x=>(x.primary.includes(id)?0:x.secondary.includes(id)?1:2);return f(a)-f(b)})}
+function setupFilters(){
+ const gs=['全部',...new Set(M.map(m=>m.group))]; let g=document.getElementById('mGroups'); g.innerHTML=gs.map(x=>`<button class="chip ${x===state.mg?'on':''}" data-g="${esc(x)}">${esc(x)}</button>`).join('');
+ g.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{state.mg=b.dataset.g;document.querySelectorAll('#mGroups .chip').forEach(x=>x.classList.toggle('on',x.dataset.g===state.mg));renderMuscles()});
+ let cs=['全部',...new Set(EX.map(e=>e.cat))]; let c=document.getElementById('eCats'); c.innerHTML=cs.map(x=>`<button class="chip ${x===state.ec?'on':''}" data-c="${esc(x)}">${esc(x)}</button>`).join('');
+ c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{state.ec=b.dataset.c;document.querySelectorAll('#eCats .chip').forEach(x=>x.classList.toggle('on',x.dataset.c===state.ec));renderEx()});
+ document.getElementById('mSearch').oninput=e=>{state.mq=e.target.value.trim().toLowerCase();renderMuscles()};
+ document.getElementById('mFunc').onchange=e=>{state.mf=e.target.value;renderMuscles()};
+ document.getElementById('eSearch').oninput=e=>{state.eq=e.target.value.trim().toLowerCase();renderEx()};
+}
+function renderMuscles(){
+ let q=state.mq; let list=M.filter(m=>{
+   if(state.mg!=='全部'&&m.group!==state.mg) return false;
+   if(state.mf!=='全部功能'&&!m.action.includes(state.mf)) return false;
+   if(q){let s=(m.name+' '+m.en+' '+m.origin+' '+m.insertion+' '+m.action+' '+m.nerve).toLowerCase(); if(!s.includes(q)) return false;}
+   return true;
+ });
+ document.getElementById('mCount').textContent=`显示 ${list.length} / ${M.length} 个肌群`;
+ document.getElementById('mGrid').innerHTML=list.map(m=>{
+   let exs=exFor(m.id).slice(0,3).map(e=>`<span class="tagpill">${esc(e.name)}</span>`).join(' ');
+   return `<article class="mcard" data-id="${m.id}"><div><span class="region">${esc(m.group)}</span><h3 style="display:inline">${esc(m.name)}</h3><span class="en">${esc(m.en)}</span></div>
+   <div class="line"><b>起</b> ${esc(m.origin)}</div><div class="line"><b>止</b> ${esc(m.insertion)}</div>
+   <div class="line"><b>功能</b> ${esc(m.action)}</div>${exs?`<div class="exnames">相关动作：${exs}</div>`:''}<div class="detailtip">点击看详情 →</div></article>`;
+ }).join('')||'<p>没有匹配的肌群，试试清空搜索。</p>';
+ document.querySelectorAll('#mGrid .mcard').forEach(c=>c.onclick=()=>openMuscle(c.dataset.id));
+}
+function openMuscle(id){
+ let m=byId[id]; if(!m)return; let exs=exFor(id);
+ let lines=exs.map(e=>{let r=e.primary.includes(id)?'主动肌':e.secondary.includes(id)?'协同肌':'稳定肌'; let rr=r==='主动肌'?'p':r==='协同肌'?'s':'t'; return `<div class="musline"><span class="role ${rr}">${r}</span><b style="cursor:pointer" onclick="closeModal();switchTab('exercises');document.getElementById('eSearch').value='${esc(e.name)}';state.eq='${esc(e.name.toLowerCase())}';renderEx();">${esc(e.name)}</b> <span class=$ang>${esc(e.angle)}</span></div>`}).join('');
+ document.getElementById('modal').innerHTML=`<button class="close" onclick="closeModal()">×</button><h3>${esc(m.name)}</h3><div class="en">${esc(m.en)} · ${esc(m.group)} · ${esc(m.region)}</div>
+ <div class="line"><b>起点</b> ${esc(m.origin)}</div><div class="line"><b>止点</b> ${esc(m.insertion)}</div><div class="line"><b>功能</b> ${esc(m.action)}</div><div class="line"><b>神经支配</b> ${esc(m.nerve)}</div>
+ <h4>相关训练动作（${exs.length}）</h4>${lines||'<p>暂无直接动作</p>'}`;
+ document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('overlay').classList.remove('show');document.body.style.overflow=''}
+function showImg(s){document.getElementById('bigimg').src=s;document.getElementById('imgov').classList.add('show')}
+function closeImg(){document.getElementById('imgov').classList.remove('show')}
+function eCard(e){
+ return `<div class="excard"><div class="exhead"><h3>${esc(e.name)}</h3><span class="ang">${esc(e.angle)}</span><span class="equip">${esc(e.equip)} · ${esc(e.cat)}</span></div>
+ <div class="musline"><span class="role p">主动肌</span>${e.primary.map(x=>mchip(x)).join('')}</div>
+ <div class="musline"><span class="role s">协同肌</span>${e.secondary.map(x=>mchip(x)).join('')||'—'}</div>
+ <div class="musline"><span class="role t">稳定肌</span>${e.stabilizers.map(x=>mchip(x)).join('')||'—'}</div>
+ <div class="cue">💡 ${esc(e.cue)}</div></div>`}
+function renderEx(){
+ let q=state.eq; let list=EX.filter(e=>{
+  if(state.ec!=='全部'&&e.cat!==state.ec)return false;
+  if(q){let s=(e.name+' '+e.angle+' '+e.cue+' '+e.equip+' '+e.primary.map(x=>byId[x]?byId[x].name:'').join(' ')+' '+e.secondary.map(x=>byId[x]?byId[x].name:'').join(' ')).toLowerCase(); if(!s.includes(q))return false}
+  return true});
+ document.getElementById('eCount').textContent=`显示 ${list.length} / ${EX.length} 个动作`;
+ document.getElementById('eGrid').innerHTML=list.map(eCard).join('')||'<p>没有匹配动作。</p>';
+}
+function renderAngles(){
+ document.getElementById('angleBox').innerHTML=D.angles.map(a=>`<div class="anglecard"><h3>${esc(a.topic)}</h3><table><tr><th style="width:100px">角度 / 变式</th><th>主要发力肌</th><th>为什么</th></tr>${a.rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>`).join('');
+}
+function renderBones(){
+ document.getElementById('boneGrid').innerHTML=D.bones.groups.map(g=>`<div class="bonecard"><h3>${esc(g.name)} <span style="font-size:12px;color:#6c7c90">${esc(g.part)}</span></h3><div class="num">${g.count}</div><p>${esc(g.detail)}</p></div>`).join('');
+ document.getElementById('landmarkP').innerHTML=D.bones.landmarks.map(x=>`<span class="tagpill">${esc(x)}</span>`).join(' ');
+}
+function switchTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+t));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+setupFilters();renderMuscles();renderEx();renderAngles();renderBones();
+document.getElementById('statM').textContent=M.length+' 个肌群';document.getElementById('statE').textContent=EX.length+' 个训练动作';
+</script>
+</body></html>
