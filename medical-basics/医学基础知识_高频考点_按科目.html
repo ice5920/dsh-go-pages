@@ -1,0 +1,267 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>医学基础知识·高频考点手册</title><style>
+@page { size: A4; margin: 12mm 11mm 14mm 11mm; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"OSJiJianZhuTiBiBeiHeiTi","OPPO Sans 4.0 SC","PingFang SC","Microsoft YaHei",sans-serif;margin:0;color:#17252d;background:#f3f7f8;line-height:1.6}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 40px}
+.cover{background:linear-gradient(135deg,#0f4c5c 0%,#0d7c86 60%,#39a8a0 100%);color:#fff;border-radius:18px;padding:28px 28px 24px;margin-bottom:14px;position:relative;overflow:hidden}
+.cover:after{content:"🩺";position:absolute;right:26px;top:18px;font-size:92px;opacity:.16}
+.kicker{font-size:12px;letter-spacing:2px;opacity:.8}
+.cover h1{font-size:35px;line-height:1.22;margin:8px 0 6px;letter-spacing:1px}
+.cover .sub{font-size:15px;opacity:.95}
+.statrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:7px 13px;font-size:12px}
+.stat b{font-size:20px;display:block;line-height:1.2}
+.legend{display:flex;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #dbe6e8;border-radius:12px;padding:10px 14px;margin:10px 0 14px;font-size:12.5px}
+.lg{padding:3px 10px;border-radius:99px;font-weight:600}
+.lg5{background:#ffe8e8;color:#c62525;border:1px solid #f2b4b4}
+.lg4{background:#fff1d9;color:#a45a00;border:1px solid #edcf91}
+.lg3{background:#e6f2ff;color:#1a5c9c;border:1px solid #b7d6f2}
+.lg2{background:#eef1f2;color:#556;border:1px solid #d1dadb}
+.note{background:#fffaf0;border:1px solid #eeddb0;border-radius:12px;padding:10px 15px;font-size:12.5px;color:#66552d;margin-bottom:14px}
+.nav{background:#fff;border:1px solid #dbe6e8;border-radius:14px;padding:12px 16px 8px;margin-bottom:14px}
+.navtitle{font-weight:700;color:#0d6670;font-size:16px;margin-bottom:4px}
+.navlinks{display:flex;flex-wrap:wrap;gap:6px}
+.navlinks a{display:inline-block;padding:4px 10px;border:1px solid #cfe0e3;border-radius:99px;color:#0d6670;text-decoration:none;font-size:12px}
+.navlinks a:hover{background:#0d7c86;color:#fff;border-color:#0d7c86}
+.overview{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:12.5px;margin-bottom:16px}
+.overview th{background:#0d7c86;color:#fff;padding:7px 10px;text-align:left}
+.overview td{border-top:1px solid #e2ebed;padding:6px 10px}
+.overview tr:nth-child(even) td{background:#f7fbfb}
+.sec-title{font-size:13px;font-weight:700;color:#0d6670;margin:20px 0 8px;letter-spacing:1px}
+.topgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;background:#fff;border:1px solid #dbe6e8;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:12px}
+.topgrid div{border-bottom:1px dotted #dce8e9;padding:2px 0}
+.topnum{color:#0d7c86;font-weight:700;margin-right:4px}
+section.subject{background:#fff;border:1px solid #cbdde0;border-radius:16px;padding:18px 18px 10px;margin:16px 0;page-break-before:always;scroll-margin-top:12px}
+.shead{border-bottom:3px solid #0d7c86;padding-bottom:10px;margin-bottom:12px}
+.sno{display:inline-block;background:#0d7c86;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin-right:8px}
+.sname{font-size:25px;font-weight:800;color:#0f3f4a}
+.srank{color:#d99a00;font-size:17px;margin-left:8px;letter-spacing:1px}
+.smeta{color:#60777c;font-size:12.5px;margin-top:4px}
+.sintro{background:#eef7f8;border-left:4px solid #0d7c86;padding:7px 12px;border-radius:5px;font-size:13px;color:#31545a;margin-bottom:12px}
+.point{border-radius:9px;padding:8px 12px 7px;margin:7px 0;border-left:5px solid #bcd;break-inside:avoid;page-break-inside:avoid}
+.point.lv5{background:#fff1f1;border-left-color:#d83a3a}
+.point.lv4{background:#fff8e9;border-left-color:#df8d15}
+.point.lv3{background:#f0f7ff;border-left-color:#3e8acb}
+.point.lv2{background:#f4f6f7;border-left-color:#9aa8ad}
+.ptop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.stars{color:#d19a00;letter-spacing:1px;font-size:13px;white-space:nowrap}
+.lv5 .stars{color:#d83a3a}
+.lv4 .stars{color:#d58600}
+.lv3 .stars{color:#2f7bb8}
+.ptitle{font-size:15px;font-weight:700;color:#163947}
+.pbadge{font-size:10.5px;padding:1px 7px;border-radius:99px;color:#fff;font-weight:700}
+.lv5 .pbadge{background:#d83a3a}
+.lv4 .pbadge{background:#df8d15}
+.lv3 .pbadge{background:#3e8acb}
+.lv2 .pbadge{background:#8b9aa0}
+.pbody{font-size:13.4px;margin:2px 0 1px;color:#243d45}
+.kw{color:#bb1552;background:#ffeef4;border-radius:3px;padding:0 3px;font-weight:700}
+.exam{font-size:11.5px;color:#687b80;margin-top:1px}
+.footer{font-size:11px;color:#70858a;text-align:center;margin:20px 0}
+.sources{font-size:11.5px;color:#5d7379;background:#fff;border:1px solid #dbe6e8;border-radius:12px;padding:10px 14px;line-height:1.8}
+a{color:#0d7c86}
+@media(max-width:650px){.cover h1{font-size:25px}.topgrid{grid-template-columns:1fr}section.subject{padding:12px 10px 6px}.ptitle{font-size:14px}.wrap{padding:8px}}
+@media print{.cover{background:#0f4c5c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}section.subject{page-break-before:always}}
+</style></head><body><div class="wrap">
+<div class="cover"><div class="kicker">MEDICAL BASIC KNOWLEDGE · HIGH-YIELD NOTES</div><h1>医学基础知识<br>高频考点手册</h1><div class="sub">按科目划分 · 考点星级标注 · 2021—2025 近年高频整理 · 基础考点全覆盖</div><div class="statrow"><div class="stat"><b>10</b>科目</div><div class="stat"><b>110</b>考点</div><div class="stat"><b>40</b>五★必背</div><div class="stat"><b>49</b>四★高频</div><div class="stat"><b>19</b>三★常考</div></div></div>
+<div class="legend"><span class="lg lg5">★★★★★ 必背</span><span class="lg lg4">★★★★ 高频</span><span class="lg lg3">★★★ 常考</span><span class="lg lg2">★★ 补充了解</span><span style="margin-left:auto;color:#667">星级＝复习优先级，不是命题预测</span></div>
+<div class="note"><b>这份怎么用：</b>先扫「考情速览」确定主攻科目；每个科目先背 ★★★★★ 必背，再背 ★★★★ 高频，★★★ 常考过一遍。红色词＝关键词，考试原文常直接挖空。题做错后，回到对应星级条目补漏。适用于医疗卫生事业编、医院招聘、事业单位联考 E 类「医学基础知识」的通用复习。</div>
+<div class="nav"><div class="navtitle">目录 · 按科目跳转</div><div class="navlinks">
+<a href="#anatomy">01 人体解剖学</a>
+<a href="#physiology">02 生理学</a>
+<a href="#pathology">03 病理学</a>
+<a href="#pharmacology">04 药理学</a>
+<a href="#diagnostics">05 诊断学</a>
+<a href="#biochem">06 生物化学与分子生物学</a>
+<a href="#microimmune">07 医学微生物学与免疫学</a>
+<a href="#ethicslaw">08 医学伦理学与卫生法规</a>
+<a href="#psychology">09 医学心理学与医患沟通（补充）</a>
+<a href="#prevention">10 预防医学基础（补充）</a>
+</div></div>
+<table class="overview"><tr><th>科目</th><th>重要度</th><th>命题定位</th><th>考点数</th></tr>
+<tr><td><a href="#anatomy">01 人体解剖学</a></td><td style="color:#d19a00">★★★★★</td><td>核心大科</td><td>14</td></tr>
+<tr><td><a href="#physiology">02 生理学</a></td><td style="color:#d19a00">★★★★★</td><td>核心大科</td><td>15</td></tr>
+<tr><td><a href="#pathology">03 病理学</a></td><td style="color:#d19a00">★★★★</td><td>核心大科</td><td>14</td></tr>
+<tr><td><a href="#pharmacology">04 药理学</a></td><td style="color:#d19a00">★★★★</td><td>核心大科</td><td>13</td></tr>
+<tr><td><a href="#diagnostics">05 诊断学</a></td><td style="color:#d19a00">★★★★</td><td>核心大科</td><td>13</td></tr>
+<tr><td><a href="#biochem">06 生物化学与分子生物学</a></td><td style="color:#d19a00">★★★</td><td>基础科目</td><td>9</td></tr>
+<tr><td><a href="#microimmune">07 医学微生物学与免疫学</a></td><td style="color:#d19a00">★★★</td><td>基础科目</td><td>10</td></tr>
+<tr><td><a href="#ethicslaw">08 医学伦理学与卫生法规</a></td><td style="color:#d19a00">★★★</td><td>基础科目</td><td>12</td></tr>
+<tr><td><a href="#psychology">09 医学心理学与医患沟通（补充）</a></td><td style="color:#d19a00">★★</td><td>补充科目</td><td>5</td></tr>
+<tr><td><a href="#prevention">10 预防医学基础（补充）</a></td><td style="color:#d19a00">★★</td><td>补充科目</td><td>5</td></tr>
+</table>
+<div class="sec-title">5★ 必背清单（考前最后过一遍）</div><div class="topgrid">
+<div><span class="topnum">01</span>成人骨数、骨髓与骨髓穿刺 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">01</span>胸骨角与体表标志 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">01</span>消化管顺序与Treitz韧带 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">01</span>阑尾、胆囊三角 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">01</span>呼吸道与肺 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">01</span>肾门、输尿管三狭窄、膀胱三角 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">01</span>心脏起搏与瓣膜 <span style="color:#889">·人体解剖学</span></div>
+<div><span class="topnum">02</span>内环境与反馈调节 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">02</span>静息电位与动作电位 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">02</span>血液与血细胞 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">02</span>心脏泵血与心输出量 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">02</span>动脉血压形成与影响因素 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">02</span>胃液、胰液、胆汁 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">02</span>尿生成与肾小球滤过 <span style="color:#889">·生理学</span></div>
+<div><span class="topnum">03</span>细胞适应：萎缩、肥大、增生、化生 <span style="color:#889">·病理学</span></div>
+<div><span class="topnum">03</span>变性、坏死与凋亡 <span style="color:#889">·病理学</span></div>
+<div><span class="topnum">03</span>炎症的基本病理过程 <span style="color:#889">·病理学</span></div>
+<div><span class="topnum">03</span>肿瘤良恶性鉴别与转移 <span style="color:#889">·病理学</span></div>
+<div><span class="topnum">03</span>血栓形成、栓塞、梗死 <span style="color:#889">·病理学</span></div>
+<div><span class="topnum">04</span>药动学基本概念 <span style="color:#889">·药理学</span></div>
+<div><span class="topnum">04</span>药效学：效价、效能、治疗指数 <span style="color:#889">·药理学</span></div>
+<div><span class="topnum">04</span>传出神经系统药：M/N受体 <span style="color:#889">·药理学</span></div>
+<div><span class="topnum">04</span>β-内酰胺类抗生素 <span style="color:#889">·药理学</span></div>
+<div><span class="topnum">04</span>其他抗菌药分类 <span style="color:#889">·药理学</span></div>
+<div><span class="topnum">05</span>发热热型 <span style="color:#889">·诊断学</span></div>
+<div><span class="topnum">05</span>水肿的鉴别 <span style="color:#889">·诊断学</span></div>
+<div><span class="topnum">05</span>黄疸的鉴别 <span style="color:#889">·诊断学</span></div>
+<div><span class="topnum">05</span>体格检查：叩诊音与心界 <span style="color:#889">·诊断学</span></div>
+<div><span class="topnum">05</span>血常规常用正常值 <span style="color:#889">·诊断学</span></div>
+<div><span class="topnum">06</span>必需氨基酸 <span style="color:#889">·生物化学与分子生物学</span></div>
+<div><span class="topnum">06</span>糖代谢核心通路 <span style="color:#889">·生物化学与分子生物学</span></div>
+<div><span class="topnum">07</span>细菌结构与革兰染色 <span style="color:#889">·医学微生物学与免疫学</span></div>
+<div><span class="topnum">07</span>常见致病球菌与杆菌 <span style="color:#889">·医学微生物学与免疫学</span></div>
+<div><span class="topnum">07</span>免疫系统与免疫细胞 <span style="color:#889">·医学微生物学与免疫学</span></div>
+<div><span class="topnum">07</span>免疫球蛋白与补体 <span style="color:#889">·医学微生物学与免疫学</span></div>
+<div><span class="topnum">07</span>超敏反应分型 <span style="color:#889">·医学微生物学与免疫学</span></div>
+<div><span class="topnum">08</span>医学伦理四原则 <span style="color:#889">·医学伦理学与卫生法规</span></div>
+<div><span class="topnum">08</span>知情同意与医疗保密 <span style="color:#889">·医学伦理学与卫生法规</span></div>
+<div><span class="topnum">08</span>《医师法》（原《执业医师法》）要点 <span style="color:#889">·医学伦理学与卫生法规</span></div>
+<div><span class="topnum">08</span>医疗事故分级与报告 <span style="color:#889">·医学伦理学与卫生法规</span></div>
+</div>
+<section class="subject" id="anatomy"><div class="shead"><span class="sno">第 01 科</span><span class="sname">人体解剖学</span><span class="srank">★★★★★</span><div class="smeta">核心大科 · 本页 14 个考点 · 按考频从高到低</div></div><div class="sintro">题量最大、最基础的一科。重点不是背全书，而是抓“位置、结构、名称、临床标志”。骨性标志、管道狭窄、三角、裂孔、起止点最常出题。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 成人骨数、骨髓与骨髓穿刺</span><span class="pbadge">必背</span></div><div class="pbody">成人骨共<span class="kw">206块</span>。骨膜有营养和修复作用；<span class="kw">红骨髓</span>保留在扁骨（髂骨、胸骨、肋骨）内，临床骨髓穿刺首选<span class="kw">髂前上棘/髂后上棘</span>。</div><div class="exam">📌 常考：单选：骨数、红骨髓分布、穿刺部位</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 胸骨角与体表标志</span><span class="pbadge">必背</span></div><div class="pbody"><span class="kw">胸骨角</span>平对第2肋，向后平<span class="kw">T4/T5椎间盘</span>；是计数肋骨的标志。肩胛下角平第7肋；髂嵴最高点平L4；髂前上棘为骨髓穿刺/腹部定位标志。</div><div class="exam">📌 常考：高频单选：胸骨角平对结构</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">3. 脊柱生理弯曲与椎管</span><span class="pbadge">高频</span></div><div class="pbody">脊柱4个生理弯曲：颈曲、腰曲<span class="kw">向前</span>，胸曲、骶曲<span class="kw">向后</span>。椎孔连成椎管容纳脊髓；第1颈椎叫寰椎，第2颈椎叫枢椎。</div><div class="exam">📌 常考：判断/单选：弯曲方向</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">4. 四大关节特点</span><span class="pbadge">高频</span></div><div class="pbody"><span class="kw">肩关节</span>最灵活、易脱位；<span class="kw">髋关节</span>最稳固；<span class="kw">膝关节</span>最大最复杂；<span class="kw">桡腕关节</span>可屈伸、收展、环转。</div><div class="exam">📌 常考：单选：最灵活/最稳固/最大关节</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">5. 消化管顺序与Treitz韧带</span><span class="pbadge">必背</span></div><div class="pbody">顺序：口腔→咽→食管→胃→<span class="kw">十二指肠→空肠→回肠</span>→盲肠→阑尾→结肠→直肠→肛管。十二指肠悬韧带（Treitz韧带）是<span class="kw">上、下消化道分界</span>；回盲瓣防反流。</div><div class="exam">📌 常考：单选/排序：消化管、分界标志</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">6. 阑尾、胆囊三角</span><span class="pbadge">必背</span></div><div class="pbody">阑尾根部体表投影：<span class="kw">脐与右髂前上棘连线中外1/3</span>处（McBurney点）。胆囊三角（Calot三角）由<span class="kw">胆囊管、肝总管、肝下缘</span>构成，胆囊切除术重要标志。</div><div class="exam">📌 常考：高度必背：两个定位/三角</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">7. 肝门静脉及侧支循环</span><span class="pbadge">高频</span></div><div class="pbody">肝门静脉由<span class="kw">肠系膜上静脉+脾静脉</span>汇合；主要属支还有肠系膜下静脉、胃左/右静脉。门脉高压侧支：食管胃底静脉→呕血、直肠静脉→便血、脐周静脉→海蛇头。</div><div class="exam">📌 常考：单选：组成与门脉高压三联</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">8. 呼吸道与肺</span><span class="pbadge">必背</span></div><div class="pbody"><span class="kw">气管隆嵴</span>平胸骨角，是气管分叉处；<span class="kw">右主支气管</span>短、粗、直，异物多坠入右侧。右肺3叶2裂，左肺2叶1裂；<span class="kw">肋膈隐窝</span>为胸膜腔最低点。</div><div class="exam">📌 常考：高频单选：异物部位、肺叶、胸膜腔最低点</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">9. 肾门、输尿管三狭窄、膀胱三角</span><span class="pbadge">必背</span></div><div class="pbody">肾门结构由前向后：肾静脉→肾动脉→肾盂。输尿管三狭窄：①肾盂输尿管移行处②跨髂血管处③穿膀胱壁处，结石易嵌。膀胱三角：两侧输尿管口与尿道内口之间，<span class="kw">无黏膜下层</span>，好发肿瘤。</div><div class="exam">📌 常考：必背：三狭窄、膀胱三角</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">10. 心脏起搏与瓣膜</span><span class="pbadge">必背</span></div><div class="pbody">正常起搏点<span class="kw">窦房结</span>（右心房上部）；房室结为次级起搏点。右房室瓣＝三尖瓣，左房室瓣＝二尖瓣。心尖位于左第5肋间锁骨中线内侧0.5～1cm。</div><div class="exam">📌 常考：单选：起搏点、瓣膜对应</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">11. 主动脉弓与冠状动脉</span><span class="pbadge">高频</span></div><div class="pbody">主动脉弓三大分支：头臂干、左颈总动脉、左锁骨下动脉。冠状动脉：左冠→前室间支（前降支）、旋支；右冠→后室间支。</div><div class="exam">📌 常考：单选：主动脉弓分支</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">12. 脑与内囊</span><span class="pbadge">高频</span></div><div class="pbody">内囊损伤典型<span class="kw">三偏征</span>：对侧偏瘫、偏身感觉障碍、偏盲。中央前回为躯体运动区，中央后回为躯体感觉区；Broca区→运动性失语，Wernicke区→感觉性失语。</div><div class="exam">📌 常考：高频：三偏征、语言区</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">13. 感觉器官与内分泌</span><span class="pbadge">常考</span></div><div class="pbody">视网膜<span class="kw">视杆细胞</span>管暗视觉、视锥细胞管辨色；鼓膜—听小骨—耳蜗。垂体分前叶（腺垂体）和后叶（神经垂体）；甲状腺峡部位于第2～4气管软骨前方；肾上腺皮质三带。</div><div class="exam">📌 常考：基础单选：视锥/视杆、垂体</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">14. 淋巴与胸导管</span><span class="pbadge">常考</span></div><div class="pbody">脾是最大淋巴器官；胸导管收集全身3/4淋巴液（下半身+左上半身），注入左静脉角；右淋巴导管注入右静脉角。</div><div class="exam">📌 常考：单选：胸导管引流范围</div></div>
+</section>
+<section class="subject" id="physiology"><div class="shead"><span class="sno">第 02 科</span><span class="sname">生理学</span><span class="srank">★★★★★</span><div class="smeta">核心大科 · 本页 15 个考点 · 按考频从高到低</div></div><div class="sintro">医基第二大块，重点“机制+数值+调节”。常把正常生理和病理生理、药理联系起来考。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 内环境与反馈调节</span><span class="pbadge">必背</span></div><div class="pbody">内环境＝<span class="kw">细胞外液</span>（血浆、组织液、淋巴）；稳态靠神经-体液-免疫调节。负反馈是主要方式；<span class="kw">正反馈</span>见于分娩、凝血、排尿、动作电位。</div><div class="exam">📌 常考：高频单选：正/负反馈举例</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 静息电位与动作电位</span><span class="pbadge">必背</span></div><div class="pbody">静息电位主要由<span class="kw">K⁺外流</span>形成；动作电位去极相<span class="kw">Na⁺内流</span>，复极相K⁺外流。阈电位触发；兴奋性周期性变化：绝对不应期→相对不应期。</div><div class="exam">📌 常考：必背：离子通道、去极/复极</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">3. 神经-肌肉接头与骨骼肌收缩</span><span class="pbadge">高频</span></div><div class="pbody">接头前膜释放<span class="kw">ACh</span>，作用于N₂受体；兴奋-收缩偶联关键<span class="kw">Ca²⁺</span>；骨骼肌可发生强直收缩，心肌不出现强直收缩。</div><div class="exam">📌 常考：单选：递质/受体、Ca²⁺</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">4. 血液与血细胞</span><span class="pbadge">必背</span></div><div class="pbody">血细胞比容：男40%～50%、女35%～45%。血浆<span class="kw">晶体渗透压</span>维持红细胞形态，<span class="kw">胶体渗透压</span>维持血容量。红细胞生成需铁、叶酸、维生素B12；EPO促红细胞生成。</div><div class="exam">📌 常考：高频：渗透压、原料、EPO</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">5. 心脏泵血与心输出量</span><span class="pbadge">必背</span></div><div class="pbody">心输出量＝每搏输出量×心率。前负荷＝心室舒张末期容积（初长度），后负荷＝动脉血压。Frank-Starling机制：初长度↑→收缩力↑。等容收缩期室内压升最快。</div><div class="exam">📌 常考：必背：公式、前/后负荷</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">6. 心电图与心传导</span><span class="pbadge">高频</span></div><div class="pbody">P波＝心房去极；QRS波群＝心室去极；T波＝心室复极。PR间期＝房室传导时间。窦房结自律性最高（100次/分），房室交界其次。</div><div class="exam">📌 常考：单选：波群对应、起搏点</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">7. 动脉血压形成与影响因素</span><span class="pbadge">必背</span></div><div class="pbody">形成三要素：循环血量充盈、心脏射血、外周阻力。每搏输出量↑→收缩压↑；外周阻力↑→舒张压↑；大动脉弹性↓→脉压↑。</div><div class="exam">📌 常考：高频：SBP/DBP变化</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">8. 肺通气与呼吸调节</span><span class="pbadge">高频</span></div><div class="pbody">潮气量、补吸气量、补呼气量、残气量；肺活量＝潮气+补吸气+补呼气。肺泡表面活性物质降低表面张力、防肺萎陷。<span class="kw">CO₂</span>主要刺激中枢化学感受器；延髓为基本呼吸中枢。</div><div class="exam">📌 常考：单选：肺活量组成、感受器</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">9. 胃液、胰液、胆汁</span><span class="pbadge">必背</span></div><div class="pbody">胃液成分：盐酸、胃蛋白酶原、<span class="kw">内因子</span>（促B12吸收）。胰液含消化酶最多、碳酸氢盐；胆汁含胆盐，无消化酶。小肠是吸收主要部位；胃排空以十二指肠为最主要促动力。</div><div class="exam">📌 常考：必背：内因子、胰液、胆汁</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">10. 能量代谢与体温</span><span class="pbadge">高频</span></div><div class="pbody">基础代谢率男高于女、成年后随年龄下降；体温调节中枢<span class="kw">下丘脑</span>；产热以肝、骨骼肌为主，散热以皮肤为主。</div><div class="exam">📌 常考：单选：调定点、产热器官</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">11. 尿生成与肾小球滤过</span><span class="pbadge">必背</span></div><div class="pbody">肾小球滤过率约125mL/min；有效滤过压＝肾小球毛细血管压−血浆胶体渗透压−囊内压。近曲小管重吸收65%～70%。<span class="kw">ADH</span>→远端小管、集合管重吸收水；醛固酮→保钠排钾。肾糖阈约8.9～10mmol/L。</div><div class="exam">📌 常考：必背：有效滤过压、ADH/醛固酮</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">12. 神经系统：突触与反射</span><span class="pbadge">高频</span></div><div class="pbody">突触传递单向、易疲劳、可被药物影响。反射弧：感受器→传入→中枢→传出→效应器。牵张反射包括腱反射和肌紧张；去大脑僵直＝伸肌张力亢进。</div><div class="exam">📌 常考：单选：反射弧、牵张反射</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">13. 内分泌：下丘脑-垂体-甲状腺轴</span><span class="pbadge">高频</span></div><div class="pbody">甲状腺激素促代谢、产热、促生长；婴儿缺→呆小症，成人缺→黏液性水肿。胰岛素是唯一降血糖激素。糖皮质激素参与应激。</div><div class="exam">📌 常考：单选：激素作用、缺乏症</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">14. 生殖与感觉</span><span class="pbadge">常考</span></div><div class="pbody">月经周期：排卵前雌激素→排卵后孕激素。视锥细胞感强光/色觉，视杆细胞感暗视觉；近视眼凹透镜矫正，远视眼凸透镜。</div><div class="exam">📌 常考：基础单选</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">15. 血液凝固与血型</span><span class="pbadge">常考</span></div><div class="pbody">凝血因子多数在肝合成，依赖维生素K：Ⅱ、Ⅶ、Ⅸ、Ⅹ。ABO血型：O型血清含抗A+抗B；AB型无抗A抗B。交叉配血以同型为主。</div><div class="exam">📌 常考：单选：维生素K依赖因子、血型</div></div>
+</section>
+<section class="subject" id="pathology"><div class="shead"><span class="sno">第 03 科</span><span class="sname">病理学</span><span class="srank">★★★★</span><div class="smeta">核心大科 · 本页 14 个考点 · 按考频从高到低</div></div><div class="sintro">病理学重“病变—形态—临床联系”。炎症、肿瘤、循环障碍是三大必考模块；病理类型与好发部位常成对考。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 细胞适应：萎缩、肥大、增生、化生</span><span class="pbadge">必背</span></div><div class="pbody">化生＝一种分化成熟的细胞被另一种成熟细胞替代：支气管假复层纤毛柱状上皮→<span class="kw">鳞状上皮</span>；胃黏膜→肠上皮化生。化生可癌变。</div><div class="exam">📌 常考：高频单选：化生类型与举例</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 变性、坏死与凋亡</span><span class="pbadge">必背</span></div><div class="pbody">坏死类型：凝固性（心、肾、脾梗死）、液化性（脑、脓肿）、脂肪坏死（胰腺）、纤维素样坏死（风湿）、干酪样坏死（结核）。凋亡：单个细胞、细胞皱缩、凋亡小体、<span class="kw">不引起炎症</span>。</div><div class="exam">📌 常考：必背：各坏死类型对应疾病</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">3. 炎症的基本病理过程</span><span class="pbadge">必背</span></div><div class="pbody">炎症三大改变：变质、渗出、增生。急性炎早期以<span class="kw">中性粒细胞</span>为主；慢性炎以淋巴细胞、浆细胞、巨噬细胞为主。白细胞游出顺序：边集→黏着→游出→趋化。</div><div class="exam">📌 常考：高频：炎细胞类型、渗出</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">4. 炎性介质与慢性肉芽肿性炎</span><span class="pbadge">高频</span></div><div class="pbody">组胺→血管扩张、通透性↑；前列腺素→致痛、发热；缓激肽→致痛。肉芽肿性炎：结核（干酪样）、风湿（Aschoff小体）、异物、结节病。</div><div class="exam">📌 常考：单选：介质作用、肉芽肿</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">5. 修复、肉芽组织与创伤愈合</span><span class="pbadge">高频</span></div><div class="pbody">肉芽组织＝新生毛细血管+成纤维细胞+炎细胞；一期愈合瘢痕小、二期愈合缺损大。肉芽组织可机化坏死物/血栓。</div><div class="exam">📌 常考：单选：肉芽组织成分</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">6. 肿瘤良恶性鉴别与转移</span><span class="pbadge">必背</span></div><div class="pbody">良性：分化好、异型性小、无转移、膨胀性生长、有包膜。恶性：异型性大、核分裂多、浸润性、转移。转移途径：淋巴道（癌多见）、血道（肉瘤多见）、种植；<span class="kw">原位癌</span>突破基底膜→浸润癌。</div><div class="exam">📌 常考：必背：良恶性鉴别、转移途径</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">7. 血栓形成、栓塞、梗死</span><span class="pbadge">必背</span></div><div class="pbody">血栓形成三要素（Virchow）：<span class="kw">血管内皮损伤</span>、血流缓慢/涡流、血液高凝。血栓类型：白色（心瓣膜）、混合（心腔）、红色（静脉）。栓塞肺动脉→肺栓塞；<span class="kw">贫血性梗死</span>心肾脾，出血性梗死肺肠。</div><div class="exam">📌 常考：高频：三要素、血栓类型、梗死类型</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">8. 动脉粥样硬化与冠心病</span><span class="pbadge">高频</span></div><div class="pbody">好发于大中动脉；病变：脂纹→纤维斑块→粥样斑块→复合病变。心肌梗死好发左冠状动脉前降支；可发生室壁瘤、破裂、心律失常。</div><div class="exam">📌 常考：单选：好发血管、分期</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">9. 呼吸系统常见病</span><span class="pbadge">高频</span></div><div class="pbody">慢性支气管炎→肺气肿→肺心病；大叶性肺炎：红色肝变期→灰色肝变期；小叶性肺炎以化脓性炎为主；肺硅沉着症→硅结节。</div><div class="exam">📌 常考：单选：大叶/小叶肺炎、硅肺</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">10. 消化系统常见病</span><span class="pbadge">高频</span></div><div class="pbody">消化性溃疡好发<span class="kw">胃小弯、十二指肠球部</span>；肝硬化特征<span class="kw">假小叶</span>；胃黏膜肠上皮化生→胃癌；肝癌多与乙肝、肝硬化相关。</div><div class="exam">📌 常考：单选：假小叶、好发部位</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">11. 泌尿系统常见病</span><span class="pbadge">高频</span></div><div class="pbody">急性弥漫性增生性肾小球肾炎：常链球菌感染后，血尿、少尿、高血压；肾病综合征四型病理；慢性肾小球肾炎→颗粒性固缩肾。</div><div class="exam">📌 常考：单选：急性肾炎、肾病综合征</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">12. 心血管系统：高血压与风湿病</span><span class="pbadge">高频</span></div><div class="pbody">高血压：细动脉玻璃样变、小动脉硬化；心脏向心性肥大→离心性。风湿病特征性病变<span class="kw">Aschoff小体</span>。感染性心内膜炎赘生物。</div><div class="exam">📌 常考：单选：高血压血管改变、Aschoff小体</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">13. 传染病病理</span><span class="pbadge">常考</span></div><div class="pbody">结核→干酪样坏死、结核结节；伤寒→伤寒细胞、回肠集合淋巴结；病毒性肝炎→肝细胞变性坏死；艾滋病→CD4T淋巴细胞减少。</div><div class="exam">📌 常考：单选：特征性病变</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">14. 乳腺与甲状腺疾病</span><span class="pbadge">常考</span></div><div class="pbody">乳腺增生症、乳腺癌（粉刺样坏死）；甲状腺腺瘤/乳头状癌（砂粒体）。</div><div class="exam">📌 常考：基础单选：病理特征</div></div>
+</section>
+<section class="subject" id="pharmacology"><div class="shead"><span class="sno">第 04 科</span><span class="sname">药理学</span><span class="srank">★★★★</span><div class="smeta">核心大科 · 本页 13 个考点 · 按考频从高到低</div></div><div class="sintro">药理学抓“分类—机制—首选—不良反应”。抗菌药、心血管药、传出神经系统药是高频；药物名+首选病常直接出单选题。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 药动学基本概念</span><span class="pbadge">必背</span></div><div class="pbody">F生物利用度、首过消除、表观分布容积Vd、半衰期t1/2、清除率CL。一级消除：单位时间消除比例恒定；t1/2与CL、Vd关系。</div><div class="exam">📌 常考：必背：F、首过消除、t1/2</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 药效学：效价、效能、治疗指数</span><span class="pbadge">必背</span></div><div class="pbody">ED50（50%有效量）、LD50（50%致死量）、治疗指数TI＝LD50/ED50。激动剂有亲和力+内在活性；拮抗剂只有亲和力。</div><div class="exam">📌 常考：单选：量效关系、TI</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">3. 传出神经系统药：M/N受体</span><span class="pbadge">必背</span></div><div class="pbody"><span class="kw">阿托品</span>阻断M受体：散瞳、口干、心率↑（解除迷走）；有机磷中毒→M样症状→<span class="kw">阿托品+碘解磷定</span>。肾上腺素激动α、β；β受体阻断药用于心绞痛、高血压。</div><div class="exam">📌 常考：必背：阿托品、有机磷解救</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">4. 局部麻醉药与抗癫痫药</span><span class="pbadge">高频</span></div><div class="pbody">局麻药：普鲁卡因、利多卡因（室性心律失常也可）。<span class="kw">苯妥英钠</span>首选大发作和局限发作；卡马西平首选三叉神经痛/部分发作；乙琥胺小发作。</div><div class="exam">📌 常考：单选：首选药</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">5. 镇痛药：吗啡与纳洛酮</span><span class="pbadge">高频</span></div><div class="pbody">吗啡激动μ受体：镇痛、呼吸抑制、<span class="kw">针尖样瞳孔</span>、便秘、缩瞳；中毒解救<span class="kw">纳洛酮</span>。阿司匹林解热镇痛抗炎、抑制血小板。</div><div class="exam">📌 常考：必背：吗啡三征、纳洛酮</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">6. 心血管系统药</span><span class="pbadge">高频</span></div><div class="pbody">利尿药：氢氯噻嗪（噻嗪类）、呋塞米（髓袢）；ACEI引起干咳；硝酸甘油扩静脉减前负荷；β阻断剂降心肌耗氧；强心苷中毒诱因<span class="kw">低钾</span>。</div><div class="exam">📌 常考：单选：作用机制、不良反应</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">7. β-内酰胺类抗生素</span><span class="pbadge">必背</span></div><div class="pbody">青霉素G：G⁺球菌、G⁻球菌、螺旋体；机制抑制细胞壁合成；过敏试验。头孢四代；青霉素过敏→头孢慎用。</div><div class="exam">📌 常考：必背：抗菌谱、机制、过敏</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">8. 其他抗菌药分类</span><span class="pbadge">必背</span></div><div class="pbody">大环内酯：红霉素（支原体、军团菌）；氨基糖苷：庆大霉素（耳、肾毒性）；喹诺酮：环丙沙星（18岁以下禁用、软骨损害）；磺胺类：磺胺嘧啶；甲硝唑抗厌氧菌、滴虫。</div><div class="exam">📌 常考：高频单选：代表药与不良反应</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">9. 糖皮质激素</span><span class="pbadge">高频</span></div><div class="pbody">抗炎、免疫抑制、抗休克、抗毒素；长期可致库欣综合征、骨质疏松、感染；<span class="kw">溃疡病、糖尿病、孕妇</span>慎用。</div><div class="exam">📌 常考：单选：作用、不良反应</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">10. 降糖药与甲状腺药</span><span class="pbadge">高频</span></div><div class="pbody">胰岛素→1型糖尿病、酮症酸中毒首选；二甲双胍→2型肥胖；磺脲类→刺激胰岛素分泌。甲亢：甲巯咪唑/丙硫氧嘧啶；左甲状腺素治甲减。</div><div class="exam">📌 常考：单选：首选药、机制</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">11. 消化系统药与平喘药</span><span class="pbadge">高频</span></div><div class="pbody">PPI（奥美拉唑）抑胃酸最强；H2受体阻断（法莫替丁）。平喘：β2激动（沙丁胺醇）、茶碱、糖皮质激素、异丙托溴铵（M阻断）。</div><div class="exam">📌 常考：单选：分类</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">12. 抗结核药</span><span class="pbadge">常考</span></div><div class="pbody">异烟肼（周围神经炎→维生素B6）、利福平（橘红色尿）、吡嗪酰胺、乙胺丁醇（球后视神经炎）、链霉素。原则：早期、联合、适量、规律、全程。</div><div class="exam">📌 常考：单选：不良反应</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">13. 抗肿瘤与抗病毒药</span><span class="pbadge">常考</span></div><div class="pbody">甲氨蝶呤、环磷酰胺、顺铂、阿霉素等；阿昔洛韦抗疱疹、奥司他韦抗流感。</div><div class="exam">📌 常考：基础单选：代表药</div></div>
+</section>
+<section class="subject" id="diagnostics"><div class="shead"><span class="sno">第 05 科</span><span class="sname">诊断学</span><span class="srank">★★★★</span><div class="smeta">核心大科 · 本页 13 个考点 · 按考频从高到低</div></div><div class="sintro">诊断学重“症状—体征—检查”的对应关系。热型、黄疸、水肿、呼吸困难、血常规和心电图是最好出题的入口。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 发热热型</span><span class="pbadge">必背</span></div><div class="pbody"><span class="kw">稽留热</span>大叶性肺炎、伤寒；<span class="kw">弛张热</span>败血症；<span class="kw">间歇热</span>疟疾；<span class="kw">波状热</span>布鲁菌病；<span class="kw">回归热</span>霍奇金病。</div><div class="exam">📌 常考：必背：热型与疾病配对</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 水肿的鉴别</span><span class="pbadge">必背</span></div><div class="pbody">心源性：下垂部位、体循环淤血、颈静脉怒张；肾源性：眼睑/晨起、蛋白尿；肝源性：腹水为主；营养不良性：全身+低蛋白。</div><div class="exam">📌 常考：单选：首发部位、伴随症</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">3. 呼吸困难的类型</span><span class="pbadge">高频</span></div><div class="pbody">肺源性（慢阻肺、哮喘）、心源性（左心衰、端坐呼吸）、中毒性（糖尿病酮症→Kussmaul）、血源性、神经精神性。</div><div class="exam">📌 常考：单选：Kussmaul呼吸、端坐呼吸</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">4. 黄疸的鉴别</span><span class="pbadge">必背</span></div><div class="pbody">溶血性：间接胆红素↑，尿胆原↑，尿胆红素（−）；肝细胞性：双相↑；梗阻性：直接胆红素↑，尿胆红素（+），尿胆原↓。</div><div class="exam">📌 常考：必背：三类黄疸胆红素变化</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">5. 咳嗽、咯血、呕血</span><span class="pbadge">高频</span></div><div class="pbody">咯血：鲜红、泡沫、伴咳；呕血：暗红/咖啡色、伴食物残渣、黑便。上消化道出血量判断。</div><div class="exam">📌 常考：单选：鉴别点</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">6. 体格检查：叩诊音与心界</span><span class="pbadge">必背</span></div><div class="pbody">叩诊音：清音、浊音、实音、鼓音、过清音（肺气肿）。心界测量：左锁骨中线第5肋间向内；心音S1、S2；心脏杂音部位与传导。</div><div class="exam">📌 常考：单选：叩诊音、心界</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">7. 浅表淋巴结与甲状腺检查</span><span class="pbadge">高频</span></div><div class="pbody">淋巴结肿大：局部炎症/结核/转移癌；甲状腺触诊随吞咽上下移动；甲状腺肿大分度。</div><div class="exam">📌 常考：单选：检查法与意义</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">8. 血常规常用正常值</span><span class="pbadge">必背</span></div><div class="pbody">Hb：男120～160g/L，女110～150g/L；WBC 4～10×10⁹/L；中性粒细胞50%～70%；PLT 100～300×10⁹/L；网织红细胞0.5%～1.5%。</div><div class="exam">📌 常考：必背：正常值</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">9. 尿、粪常规</span><span class="pbadge">高频</span></div><div class="pbody">尿蛋白（±）；尿糖；尿酮；尿胆红素；镜下红细胞/白细胞。粪隐血试验→消化道出血。</div><div class="exam">📌 常考：单选：检查意义</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">10. 肝肾功能与血气</span><span class="pbadge">高频</span></div><div class="pbody">ALT/AST→肝细胞损伤；肌酐/尿素氮→肾功能；血气：pH7.35～7.45、PaCO₂35～45mmHg、HCO₃⁻22～27mmol/L。</div><div class="exam">📌 常考：单选：指标意义</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">11. 心电图基础与心梗定位</span><span class="pbadge">高频</span></div><div class="pbody">P波/QRS波/T波；心梗定位：前壁V1～V4，下壁Ⅱ、Ⅲ、aVF，侧壁Ⅰ、aVL、V5～V6。ST段抬高显示损伤。</div><div class="exam">📌 常考：单选：导联定位</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">12. 常用影像学选择</span><span class="pbadge">常考</span></div><div class="pbody">X线骨关节；CT急腹症、颅脑；MRI软组织/脊髓；超声首选胆囊结石、甲状腺结节；PET-CT肿瘤分期。</div><div class="exam">📌 常考：单选：首选检查</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">13. 病历与诊断思维</span><span class="pbadge">常考</span></div><div class="pbody">诊断步骤：病史采集→体格检查→辅助检查→综合分析。病历书写：主诉、现病史、既往史、个人史、家族史。</div><div class="exam">📌 常考：基础单选/判断</div></div>
+</section>
+<section class="subject" id="biochem"><div class="shead"><span class="sno">第 06 科</span><span class="sname">生物化学与分子生物学</span><span class="srank">★★★</span><div class="smeta">基础科目 · 本页 9 个考点 · 按考频从高到低</div></div><div class="sintro">分值低于前五科，但记忆题集中：必需氨基酸、ATP、酶抑制、维生素缺乏症、中心法则。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 必需氨基酸</span><span class="pbadge">必背</span></div><div class="pbody">成人8种：异亮氨酸、亮氨酸、赖氨酸、蛋氨酸、苯丙氨酸、苏氨酸、色氨酸、缬氨酸（“笨蛋来宿舍，晾一晾鞋”）。婴儿再加组氨酸。</div><div class="exam">📌 常考：单选/多选：氨基酸名单</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">2. 酶与竞争性抑制</span><span class="pbadge">高频</span></div><div class="pbody">竞争性抑制：Km↑、Vmax不变；非竞争性：Km不变、Vmax↓；酶活性中心。</div><div class="exam">📌 常考：高频单选：Km/Vmax判断</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">3. 糖代谢核心通路</span><span class="pbadge">必背</span></div><div class="pbody">糖酵解在胞质；三羧酸循环在线粒体；糖异生在肝、肾；磷酸戊糖途径产NADPH。1分子葡萄糖有氧氧化净生成30～32 ATP。</div><div class="exam">📌 常考：单选：部位、能量</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">4. 脂类代谢与酮体</span><span class="pbadge">高频</span></div><div class="pbody">β-氧化在线粒体；酮体：乙酰乙酸、β-羟丁酸、丙酮（肝生成，肝外利用）；胆固醇合成限速酶HMG-CoA还原酶。</div><div class="exam">📌 常考：单选：酮体组成、限速酶</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">5. 生物氧化与氧化磷酸化</span><span class="pbadge">高频</span></div><div class="pbody">电子传递链在嵴；ATP合酶；抑制剂：CO、氰化物。氧化磷酸化是ATP主要来源。</div><div class="exam">📌 常考：单选：抑制位点</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">6. 氨基酸代谢与尿素循环</span><span class="pbadge">高频</span></div><div class="pbody">尿素循环：鸟氨酸→瓜氨酸→精氨酸→尿素；肝内进行。ALT/GPT→肝；AST/GOT→心肌。</div><div class="exam">📌 常考：单选：尿素循环部位</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">7. 核酸与中心法则</span><span class="pbadge">高频</span></div><div class="pbody">DNA复制半保留、双向；转录DNA→mRNA；翻译mRNA→蛋白质；逆转录RNA→DNA（逆转录酶）。</div><div class="exam">📌 常考：单选：中心法则、酶</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">8. 维生素与缺乏症</span><span class="pbadge">高频</span></div><div class="pbody">VitA→夜盲症；VitD→佝偻病；VitK→出血/凝血因子；VitC→坏血病；VitB1→脚气病；VitB12/叶酸→巨幼红细胞贫血。</div><div class="exam">📌 常考：必背：维生素—缺乏症</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">9. 蛋白质结构与微量元素</span><span class="pbadge">常考</span></div><div class="pbody">蛋白质一级结构为氨基酸序列；二级α螺旋/β折叠。铁、锌、碘、硒等微量元素。</div><div class="exam">📌 常考：基础单选</div></div>
+</section>
+<section class="subject" id="microimmune"><div class="shead"><span class="sno">第 07 科</span><span class="sname">医学微生物学与免疫学</span><span class="srank">★★★</span><div class="smeta">基础科目 · 本页 10 个考点 · 按考频从高到低</div></div><div class="sintro">微生物抓“结构+致病+代表菌”，免疫抓“细胞/抗体/超敏类型”。与病理、传染病防治法可联动出题。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 细菌结构与革兰染色</span><span class="pbadge">必背</span></div><div class="pbody">细胞壁：革兰阳性菌肽聚糖厚；革兰阴性菌外膜脂多糖（内毒素）。特殊结构：荚膜（抗吞噬）、芽孢（抵抗力强）、鞭毛（运动）、菌毛（黏附）。</div><div class="exam">📌 常考：必背：阳性/阴性、结构功能</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 常见致病球菌与杆菌</span><span class="pbadge">必背</span></div><div class="pbody">金黄色葡萄球菌→化脓性炎、SPA、血浆凝固酶；乙型溶血性链球菌→咽峡炎、风湿；肺炎链球菌；大肠埃希菌→肠外感染；结核分枝杆菌→抗酸染色、干酪样坏死；破伤风→外毒素。</div><div class="exam">📌 常考：单选：病原-病</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">3. 常见病毒与乙肝三系</span><span class="pbadge">高频</span></div><div class="pbody">HBV：HBsAg、HBsAb、HBeAg、HBeAb、HBcAb；HBeAg提示复制活跃；抗HBs为保护性抗体。HIV→CD4⁺T细胞；流感病毒易变异；狂犬病毒噬神经。</div><div class="exam">📌 常考：必背：乙肝三系意义、HIV</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">4. 消毒与灭菌</span><span class="pbadge">高频</span></div><div class="pbody">高压蒸汽灭菌121℃ 15～30min；紫外线；75%乙醇；手术器械首选高压蒸汽。灭菌=杀灭全部微生物；消毒=杀灭病原体。</div><div class="exam">📌 常考：单选：温度、概念</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">5. 免疫系统与免疫细胞</span><span class="pbadge">必背</span></div><div class="pbody">中枢免疫器官：骨髓、胸腺；外周：脾、淋巴结、黏膜相关淋巴组织。T细胞→细胞免疫；B细胞→浆细胞→抗体。</div><div class="exam">📌 常考：单选：中枢/外周、T/B</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">6. 免疫球蛋白与补体</span><span class="pbadge">必背</span></div><div class="pbody">IgG含量最高、唯一通过胎盘；IgM最先出现、诊断近期感染；IgE与过敏有关；sIgA黏膜免疫。补体参与溶菌、调理。</div><div class="exam">📌 常考：必背：各类Ig特点</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">7. 超敏反应分型</span><span class="pbadge">必背</span></div><div class="pbody">Ⅰ型：速发型，IgE/肥大细胞（过敏）；Ⅱ型：细胞毒型，IgG/IgM（输血反应）；Ⅲ型：免疫复合物型（肾小球肾炎）；Ⅳ型：迟发型，T细胞（结核菌素试验）。</div><div class="exam">📌 常考：必背：四型对应</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">8. 疫苗与人工免疫</span><span class="pbadge">高频</span></div><div class="pbody">人工主动免疫：疫苗/类毒素；人工被动免疫：抗毒素/免疫球蛋白。活疫苗、灭活疫苗。</div><div class="exam">📌 常考：单选：主动/被动</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">9. 自身免疫与免疫缺陷</span><span class="pbadge">常考</span></div><div class="pbody">系统性红斑狼疮→抗核抗体；获得性免疫缺陷→HIV CD4⁺T↓。肿瘤免疫：T细胞为主。</div><div class="exam">📌 常考：基础单选</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">10. 寄生虫学基础</span><span class="pbadge">常考</span></div><div class="pbody">蛔虫、蛲虫、钩虫、绦虫；疟原虫→疟疾按蚊传播；血吸虫→钉螺中间宿主。</div><div class="exam">📌 常考：单选：传播媒介</div></div>
+</section>
+<section class="subject" id="ethicslaw"><div class="shead"><span class="sno">第 08 科</span><span class="sname">医学伦理学与卫生法规</span><span class="srank">★★★</span><div class="smeta">基础科目 · 本页 12 个考点 · 按考频从高到低</div></div><div class="sintro">记忆型送分题：四原则、知情同意、医疗事故分级和报告时限、传染病分类报告、献血年龄。法条数字最常设陷阱。</div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">1. 医学伦理四原则</span><span class="pbadge">必背</span></div><div class="pbody">尊重原则（自主、知情同意、隐私）、不伤害原则、有利原则、公正原则。</div><div class="exam">📌 常考：单选/多选：四原则</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">2. 知情同意与医疗保密</span><span class="pbadge">必背</span></div><div class="pbody">知情同意：充分告知—理解—自愿同意。保密例外：传染病疫情报告、涉及公共卫生/他人生命危险、司法需要。</div><div class="exam">📌 常考：单选：例外情形</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">3. 医患关系模式</span><span class="pbadge">高频</span></div><div class="pbody">主动—被动型（昏迷、婴幼儿）；指导—合作型（急性病）；共同参与型（慢性病）。医德关系：平等、尊重、信任。</div><div class="exam">📌 常考：单选：模式适用</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">4. 医学伦理委员会与临床试验</span><span class="pbadge">高频</span></div><div class="pbody">伦理审查：风险最小、知情同意、收益≤风险、保护受试者；人体试验须伦理委员会批准。</div><div class="exam">📌 常考：单选/判断</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">5. 生命伦理</span><span class="pbadge">常考</span></div><div class="pbody">脑死亡标准：自主呼吸停止、不可逆深昏迷、脑干反射消失、脑电图平直（须临床判定）；器官移植自愿无偿；安宁疗护。</div><div class="exam">📌 常考：基础单选</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">6. 《医师法》（原《执业医师法》）要点</span><span class="pbadge">必背</span></div><div class="pbody">医师资格考试、注册执业；医师有诊治、处方、知情同意等权利义务；乡镇/村助理医师。</div><div class="exam">📌 常考：单选：注册/义务</div></div>
+<div class="point lv5"><div class="ptop"><span class="stars">★★★★★</span><span class="ptitle">7. 医疗事故分级与报告</span><span class="pbadge">必背</span></div><div class="pbody">四级：一级=死亡/重度残疾；二级=中度残疾；三级=轻度残疾；四级=明显人身损害。医疗事故争议技术鉴定；死亡/二级以上/3人以上人损→12小时内上报。</div><div class="exam">📌 常考：必背：分级、12小时</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">8. 传染病分类与报告</span><span class="pbadge">高频</span></div><div class="pbody">甲类：鼠疫、霍乱；乙类：传染性非典型肺炎、艾滋病、病毒性肝炎等；丙类。甲类及按甲类管理2小时内网络直报；其他乙、丙类24小时内。</div><div class="exam">📌 常考：必背：甲类病种、时限</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">9. 《献血法》</span><span class="pbadge">高频</span></div><div class="pbody">无偿献血；年龄18～55岁；每次200～400ml；间隔6个月。</div><div class="exam">📌 常考：单选：数字</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">10. 《药品管理法》《疫苗管理法》</span><span class="pbadge">高频</span></div><div class="pbody">假药、劣药界定；疫苗全程追溯；国家实行疫苗批签发。</div><div class="exam">📌 常考：单选：假药/劣药</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">11. 《医疗机构管理条例》《处方管理办法》</span><span class="pbadge">高频</span></div><div class="pbody">医疗机构执业登记；处方保存：普通/急诊/儿科处方1年，医疗用毒性药品、第二类精神药品处方2年，麻醉药品、第一类精神药品处方3年。</div><div class="exam">📌 常考：单选：各处方的保存年限</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">12. 医疗事故预防与病历管理</span><span class="pbadge">常考</span></div><div class="pbody">病历客观、真实、完整；不得涂改；患者有权复印病历。</div><div class="exam">📌 常考：判断/单选</div></div>
+</section>
+<section class="subject" id="psychology"><div class="shead"><span class="sno">第 09 科</span><span class="sname">医学心理学与医患沟通（补充）</span><span class="srank">★★</span><div class="smeta">补充科目 · 本页 5 个考点 · 按考频从高到低</div></div><div class="sintro">不是所有地区都考，但“医患沟通、心身疾病、应激”常作为医学常识选择题出现，放在附录速览。</div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">1. 心理过程与人格</span><span class="pbadge">高频</span></div><div class="pbody">心理过程：认知、情感、意志；人格：气质、性格、能力。</div><div class="exam">📌 常考：单选：心理现象分类</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">2. 应激与心身疾病</span><span class="pbadge">高频</span></div><div class="pbody">应激反应：警戒期、抵抗期、衰竭期；心身疾病：高血压、消化性溃疡、支气管哮喘等。</div><div class="exam">📌 常考：单选：心身疾病</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">3. 需要层次与医患沟通</span><span class="pbadge">常考</span></div><div class="pbody">马斯洛需要层次：生理→安全→社交→尊重→自我实现。医患沟通方式：语言、非语言；共情、倾听。</div><div class="exam">📌 常考：单选：需要层次</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">4. 病人心理</span><span class="pbadge">常考</span></div><div class="pbody">就医行为、焦虑、恐惧、抑郁；临终心理：否认→愤怒→协议→忧郁→接受。</div><div class="exam">📌 常考：单选：阶段</div></div>
+<div class="point lv2"><div class="ptop"><span class="stars">★★</span><span class="ptitle">5. 心理测验与心理治疗</span><span class="pbadge">补充</span></div><div class="pbody">常用量表；心理治疗：支持性、认知行为、精神分析。</div><div class="exam">📌 常考：基础了解</div></div>
+</section>
+<section class="subject" id="prevention"><div class="shead"><span class="sno">第 10 科</span><span class="sname">预防医学基础（补充）</span><span class="srank">★★</span><div class="smeta">补充科目 · 本页 5 个考点 · 按考频从高到低</div></div><div class="sintro">部分地区卫生类考试会穿插流行病学、三级预防和计划免疫，题量不大。</div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">1. 流行病学常用指标</span><span class="pbadge">高频</span></div><div class="pbody">发病率=新发病例/暴露人口；患病率=现患病例/调查人口；死亡率、病死率。</div><div class="exam">📌 常考：单选：指标定义</div></div>
+<div class="point lv4"><div class="ptop"><span class="stars">★★★★</span><span class="ptitle">2. 三级预防</span><span class="pbadge">高频</span></div><div class="pbody">一级：病因预防（健康教育、疫苗接种）；二级：早发现早诊断早治疗（筛查）；三级：康复、防残。</div><div class="exam">📌 常考：必背：三级预防</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">3. 研究设计</span><span class="pbadge">常考</span></div><div class="pbody">队列研究：由因到果，算相对危险度RR；病例对照：由果到因，算OR；横断面：现况调查。</div><div class="exam">📌 常考：单选：设计类型</div></div>
+<div class="point lv3"><div class="ptop"><span class="stars">★★★</span><span class="ptitle">4. 计划免疫</span><span class="pbadge">常考</span></div><div class="pbody">疫苗首剂时间、加强免疫；冷链管理。</div><div class="exam">📌 常考：单选：免疫程序</div></div>
+<div class="point lv2"><div class="ptop"><span class="stars">★★</span><span class="ptitle">5. 职业与环境卫生</span><span class="pbadge">补充</span></div><div class="pbody">职业性有害因素、职业禁忌；生活饮用水卫生。</div><div class="exam">📌 常考：基础了解</div></div>
+</section>
+<div class="sources"><b>参考依据：</b>《事业单位公开招聘分类考试公共科目笔试考试大纲（2025年版）》；2019—2024 事业单位联考 E 类《综合应用能力》考情分析；医疗卫生系统招聘《医学基础知识》公开考情与高频考点汇总。星级是综合近年公开考情的复习排序，不是官方命题预测，具体以当地招考公告和最新大纲为准。</div>
+<div class="footer">医学基础知识 · 高频考点手册 · 生成日期 2026-12-14 · 建议打印 A4 双面</div></div></body></html>
