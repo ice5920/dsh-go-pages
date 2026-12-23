@@ -34,6 +34,11 @@ select{padding:9px 10px;border:1px solid #cfdae8;border-radius:10px;background:#
 .exnames{font-size:12px;color:#5a6b80;margin-top:5px}
 .tagpill{display:inline-block;background:#eef3fa;border-radius:4px;padding:0 5px;margin:1px}
 .detailtip{font-size:12.5px;color:#2f6bc6;margin-top:5px}
+.mthumb{width:100%;height:120px;object-fit:contain;background:#f7f9fc;border-radius:8px;margin-bottom:6px}
+.mdimg{text-align:center;background:#f7f9fc;border-radius:8px;padding:6px;margin:8px 0}
+.mdimg img{max-width:100%;max-height:380px;object-fit:contain;cursor:zoom-in}
+.mdimg .cap{font-size:11.5px;color:#6b7a8f;margin-top:3px}
+
 .imgbox{display:flex;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}
 .imgbox figure{margin:0;flex:1;min-width:230px;text-align:center}
 .imgbox img{max-width:100%;height:190px;object-fit:contain;cursor:zoom-in}
@@ -148,7 +153,7 @@ function renderMuscles(){
  document.getElementById('mCount').textContent=`显示 ${list.length} / ${M.length} 个肌群`;
  document.getElementById('mGrid').innerHTML=list.map(m=>{
    let exs=exFor(m.id).slice(0,3).map(e=>`<span class="tagpill">${esc(e.name)}</span>`).join(' ');
-   return `<article class="mcard" data-id="${m.id}"><div><span class="region">${esc(m.group)}</span><h3 style="display:inline">${esc(m.name)}</h3><span class="en">${esc(m.en)}</span></div>
+   return `<article class="mcard" data-id="${m.id}"><img class="mthumb" loading="lazy" src="${esc(m.img)}" alt="${esc(m.name)} 解剖图"><div><span class="region">${esc(m.group)}</span><h3 style="display:inline">${esc(m.name)}</h3><span class="en">${esc(m.en)}</span></div>
    <div class="line"><b>起</b> ${esc(m.origin)}</div><div class="line"><b>止</b> ${esc(m.insertion)}</div>
    <div class="line"><b>功能</b> ${esc(m.action)}</div>${exs?`<div class="exnames">相关动作：${exs}</div>`:''}<div class="detailtip">点击看详情 →</div></article>`;
  }).join('')||'<p>没有匹配的肌群，试试清空搜索。</p>';
@@ -157,7 +162,7 @@ function renderMuscles(){
 function openMuscle(id){
  let m=byId[id]; if(!m)return; let exs=exFor(id);
  let lines=exs.map(e=>{let r=e.primary.includes(id)?'主动肌':e.secondary.includes(id)?'协同肌':'稳定肌'; let rr=r==='主动肌'?'p':r==='协同肌'?'s':'t'; return `<div class="musline"><span class="role ${rr}">${r}</span><b style="cursor:pointer" onclick="closeModal();switchTab('exercises');document.getElementById('eSearch').value='${esc(e.name)}';state.eq='${esc(e.name.toLowerCase())}';renderEx();">${esc(e.name)}</b> <span class=$ang>${esc(e.angle)}</span></div>`}).join('');
- document.getElementById('modal').innerHTML=`<button class="close" onclick="closeModal()">×</button><h3>${esc(m.name)}</h3><div class="en">${esc(m.en)} · ${esc(m.group)} · ${esc(m.region)}</div>
+ document.getElementById('modal').innerHTML=`<button class="close" onclick="closeModal()">×</button><h3>${esc(m.name)}</h3><div class="en">${esc(m.en)} · ${esc(m.group)} · ${esc(m.region)}</div><div class="mdimg"><img src="${esc(m.img)}" alt="${esc(m.name)} 解剖图" onclick="showImg(this.src)"><div class="cap">${esc(m.imgCaption||m.imgTitle||'')} · 图源 Wikimedia Commons (CC)</div></div>
  <div class="line"><b>起点</b> ${esc(m.origin)}</div><div class="line"><b>止点</b> ${esc(m.insertion)}</div><div class="line"><b>功能</b> ${esc(m.action)}</div><div class="line"><b>神经支配</b> ${esc(m.nerve)}</div>
  <h4>相关训练动作（${exs.length}）</h4>${lines||'<p>暂无直接动作</p>'}`;
  document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
