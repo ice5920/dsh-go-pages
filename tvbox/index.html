@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>饭太硬 TVBox 接口 · GitHub Pages 镜像</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f6fb;color:#1c2733;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 50px}
+header{background:linear-gradient(135deg,#153778,#2f6fd8);color:#fff;border-radius:16px;padding:26px 24px;margin-bottom:16px}
+h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.88;font-size:13.5px}
+.card{background:#fff;border:1px solid #dbe4ef;border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 3px 14px rgba(20,50,100,.05)}
+h2{font-size:17px;margin:0 0 8px;color:#153c71}
+.urlbox{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:8px 0}
+.urlbox code{flex:1 1 420px;background:#eef4fc;border:1px solid #cbdaf0;border-radius:8px;padding:10px 12px;font-size:13.5px;word-break:break-all;color:#163d7a}
+button{background:#1d59bb;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;font-weight:600}
+button:active{transform:scale(.98)}
+.tip{font-size:12.5px;color:#6b7c91;margin:6px 0 0}
+ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}
+a{color:#1558c0;text-decoration:none}a:hover{text-decoration:underline}
+.kv{font-size:13.5px;background:#f7faff;border:1px solid #dbe4ef;border-radius:8px;padding:8px 12px;margin-top:8px}
+kbd{background:#eef3fa;border:1px solid #d3deeb;border-radius:4px;padding:0 4px}
+</style></head><body><div class="wrap">
+<header><h1>饭太硬 TVBox 接口 · 镜像</h1><p>原站：www.饭太硬.cc/tv　·　镜像时间：2026-12-29　·　站点 49 个 / 直播源 5 条</p></header>
+
+<div class="card"><h2>TVBox 配置地址（推荐填这个）</h2>
+<div class="urlbox"><code id="u">https://ice5920.github.io/dsh-go-pages/tvbox/fantaiying.json</code><button id="copy" onclick="cp()">复制地址</button></div>
+<p class="tip">TVBox：设置 → 配置地址 → 粘贴上面的地址 → 确定 → 返回首页重新进入。</p>
+<p class="tip">直接打开 JSON：<a href="fantaiying.json" target="_blank">fantaiying.json</a>（浏览器可正常打开，github.io 地址）</p></div>
+
+<div class="card"><h2>说明</h2><ul>
+<li>本页是原站「饭太硬」TVBox 接口的 GitHub Pages 镜像，静态托管，不存视频。</li>
+<li>原站对浏览器返回导航页，对 TVBox（okhttp UA）才返回真正的配置；这里已把配置解码成普通 JSON，浏览器和 TVBox 都能直接读。</li>
+<li>原站地址：http://www.饭太硬.cc/tv；另有线路：饭太硬.net / 饭太硬.art / fty.888484.xyz / fty.333232.xyz。</li>
+<li>配置里共有 49 个站点：片单┃ <Fix瓜子>、🗂我的云盘┃配置、👽玩偶哥哥┃4K弹幕、🎮一直播┃直播、🎙️易听┃音乐、♻️爱刷┃短视、❤️AI剧┃弹幕、💡聚剧┃四盘、🦊粤迷┃港剧、🐱韩迷┃外剧…</li>
+</ul></div>
+
+<p class="tip">如页面打不开，可能是 GitHub Pages 缓存或网络问题，稍后再试。</p>
+</div>
+<script>function cp(){var t=document.getElementById('u').innerText;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){document.getElementById('copy').innerText='已复制 ✓'})}else{var r=document.createRange();r.selectNode(document.getElementById('u'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);document.execCommand('copy');document.getElementById('copy').innerText='已复制 ✓'}}</script>
+</body></html>
