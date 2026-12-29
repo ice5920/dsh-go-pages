@@ -18,7 +18,7 @@ a{color:#1558c0;text-decoration:none}a:hover{text-decoration:underline}
 .kv{font-size:13.5px;background:#f7faff;border:1px solid #dbe4ef;border-radius:8px;padding:8px 12px;margin-top:8px}
 kbd{background:#eef3fa;border:1px solid #d3deeb;border-radius:4px;padding:0 4px}
 </style></head><body><div class="wrap">
-<header><h1>饭太硬 TVBox 接口 · 镜像</h1><p>原站：www.饭太硬.cc/tv　·　镜像时间：2026-12-29　·　站点 49 个 / 直播源 5 条</p></header>
+<header><h1>饭太硬 TVBox 接口 · 镜像</h1><p id="hdr">原站：www.饭太硬.cc/tv　·　镜像时间：2026-12-29　·　站点 49 个 / 直播源 5 条</p></header>
 
 <div class="card"><h2>TVBox 配置地址（推荐填这个）</h2>
 <div class="urlbox"><code id="u">https://ice5920.github.io/dsh-go-pages/tvbox/fantaiying.json</code><button id="copy" onclick="cp()">复制地址</button></div>
@@ -28,11 +28,12 @@ kbd{background:#eef3fa;border:1px solid #d3deeb;border-radius:4px;padding:0 4px}
 <div class="card"><h2>说明</h2><ul>
 <li>本页是原站「饭太硬」TVBox 接口的 GitHub Pages 镜像，静态托管，不存视频。</li>
 <li>原站对浏览器返回导航页，对 TVBox（okhttp UA）才返回真正的配置；这里已把配置解码成普通 JSON，浏览器和 TVBox 都能直接读。</li>
-<li>原站地址：http://www.饭太硬.cc/tv；另有线路：饭太硬.net / 饭太硬.art / fty.888484.xyz / fty.333232.xyz。</li>
+<li>自动更新：GitHub Actions 每 6 小时抓取一次原站（也可在 Actions 里手动点 Run workflow）。原站地址：http://www.饭太硬.cc/tv；另有线路：饭太硬.net / 饭太硬.art / fty.888484.xyz / fty.333232.xyz。</li>
 <li>配置里共有 49 个站点：片单┃ <Fix瓜子>、🗂我的云盘┃配置、👽玩偶哥哥┃4K弹幕、🎮一直播┃直播、🎙️易听┃音乐、♻️爱刷┃短视、❤️AI剧┃弹幕、💡聚剧┃四盘、🦊粤迷┃港剧、🐱韩迷┃外剧…</li>
 </ul></div>
 
 <p class="tip">如页面打不开，可能是 GitHub Pages 缓存或网络问题，稍后再试。</p>
 </div>
 <script>function cp(){var t=document.getElementById('u').innerText;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){document.getElementById('copy').innerText='已复制 ✓'})}else{var r=document.createRange();r.selectNode(document.getElementById('u'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);document.execCommand('copy');document.getElementById('copy').innerText='已复制 ✓'}}</script>
+<script>fetch('meta.json').then(function(r){return r.json()}).then(function(m){document.getElementById('hdr').textContent='原站：www.饭太硬.cc/tv　·　镜像时间：'+m.updatedAt+'　·　站点 '+m.sites+' 个 / 直播源 '+m.lives+' 条（GitHub Actions 自动更新）'}).catch(function(){})</script>
 </body></html>
